@@ -136,7 +136,7 @@ function same(a, b) {
 export function PagesView() {
   const [pageKey, setPageKey] = useState(EDITABLE_PAGES[1].key);
   const [saved, setSaved] = useState({}); // page -> overrides in the database
-  const [draft, setDraft] = useState({}); // overrides for the open page
+  const [drafts, setDrafts] = useState({}); // page -> unsaved overrides
   const [gallery, setGallery] = useState([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -146,10 +146,17 @@ export function PagesView() {
   const page = EDITABLE_PAGES.find((p) => p.key === pageKey);
   const defaults = DEFAULTS[pageKey];
   const fields = useMemo(() => listFields(defaults), [defaults]);
+  const draft = drafts[pageKey] || saved[pageKey] || {};
   const dirty = !same(draft, saved[pageKey] || {});
+  const setDraft = (next) => setDrafts((all) => ({ ...all, [pageKey]: next }));
+  const clearDraft = (key) =>
+    setDrafts((all) => {
+      const rest = { ...all };
+      delete rest[key];
+      return rest;
+    });
 
   const load = useCallback(async () => {
-    setError('');
     try {
       const rows = await adminListPageContent();
       setSaved(Object.fromEntries(Object.entries(rows).map(([k, r]) => [k, r.overrides || {}])));
@@ -165,32 +172,31 @@ export function PagesView() {
   }, []);
 
   useEffect(() => {
-    load();
-    adminListGalleryPhotos()
-      .then((rows) => setGallery(rows.filter((r) => r.image_url)))
-      .catch(() => {});
+    (async () => {
+      await load();
+      try {
+        const rows = await adminListGalleryPhotos();
+        setGallery(rows.filter((r) => r.image_url));
+      } catch {
+        // No gallery photos to pick from; uploading still works.
+      }
+    })();
   }, [load]);
-
-  // Open page's draft starts from what's saved.
-  useEffect(() => {
-    setDraft({ ...(saved[pageKey] || {}) });
-  }, [pageKey, saved]);
 
   const valueOf = (path) => (path in draft ? draft[path] : getAt(defaults, path));
 
   const setValue = (path, value) => {
     setNotice('');
-    setDraft((d) => {
-      const next = { ...d };
-      if (same(value, getAt(defaults, path))) delete next[path];
-      else next[path] = value;
-      return next;
-    });
+    const next = { ...draft };
+    if (same(value, getAt(defaults, path))) delete next[path];
+    else next[path] = value;
+    setDraft(next);
   };
 
   const choosePage = (key) => {
     if (key === pageKey) return;
     if (dirty && !window.confirm('You have changes on this page that are not saved. Leave without saving?')) return;
+    clearDraft(pageKey);
     setNotice('');
     setPageKey(key);
   };
@@ -201,6 +207,7 @@ export function PagesView() {
     try {
       await savePageOverrides(pageKey, draft);
       setSaved((s) => ({ ...s, [pageKey]: { ...draft } }));
+      clearDraft(pageKey);
       setNotice('Saved. The change is live on the site now.');
     } catch (e) {
       setError(e.message);
@@ -283,7 +290,7 @@ export function PagesView() {
                 {busy ? 'Saving…' : 'Save'} <span className="arrow">→</span>
               </button>
               {dirty && (
-                <button className="btn btn-ghost btn-sm" onClick={() => setDraft({ ...(saved[pageKey] || {}) })}>
+                <button className="btn btn-ghost btn-sm" onClick={() => clearDraft(pageKey)}>
                   Undo unsaved changes
                 </button>
               )}
