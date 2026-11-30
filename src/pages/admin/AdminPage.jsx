@@ -10,6 +10,7 @@ import { isSupabaseReady } from '../../lib/supabase.js';
 import { OpportunitiesView } from './OpportunitiesView.jsx';
 import { PartnersView } from './PartnersView.jsx';
 import { SignupsView } from './SignupsView.jsx';
+import { PagesView } from './PagesView.jsx';
 import { GalleryAdminView } from './GalleryView.jsx';
 
 // =====================================================================
@@ -138,6 +139,7 @@ function Dashboard() {
             ['partners', 'Partners'],
             ['gallery', 'Gallery'],
             ['signups', 'Signups'],
+            ['pages', 'Pages'],
           ].map(([key, label]) => (
             <button
               key={key}
@@ -158,6 +160,7 @@ function Dashboard() {
         {tab === 'partners' && <PartnersView />}
         {tab === 'gallery' && <GalleryAdminView />}
         {tab === 'signups' && <SignupsView />}
+        {tab === 'pages' && <PagesView />}
       </div>
     </div>
   );
