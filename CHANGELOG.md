@@ -6,6 +6,57 @@ Claude Code: add an entry at the end of every phase or manual change.
 
 ---
 
+## 2026-11-30 — New pages from templates (branch `claude/project-thread-u5ajob`)
+
+### Code
+- Pages tab → **+ New page**: choose a template, name the page, set its
+  address (thechurchinthecity.org/<address>), show or hide it, and add it
+  to the menu with its own label. Delete is in the same editor (asks first).
+- Two templates (`src/data/pageTemplates.js`): **Simple page** (heading,
+  wide photo, paragraphs, optional invitation) and **Sections page**
+  (heading, photo-and-text blocks that alternate sides, invitation).
+- `src/pages/CustomPage.jsx` draws them with the site's existing styles;
+  `App.jsx` serves `/:slug` from published pages, otherwise "not found".
+  Pages and menu links load with the page text before the first render.
+- Button links accept only a site path, an https address or mailto.
+
+### Database (`apply_migration`)
+- `supabase/migrations/0016_custom_pages.sql`: table `custom_pages`. RLS on;
+  public reads published rows only; writes require `is_admin()`. Address
+  format and reserved names checked in the database. Advisors: nothing new.
+
+---
+
+## 2026-11-30 — Pages tab in the admin panel (branch `claude/project-thread-u5ajob`)
+
+### Code
+- New **Pages** tab in the admin panel (`src/pages/admin/PagesView.jsx`).
+  Pick a page (Home sections, Home text, Who we are, Partners, Find a need,
+  The Saturdays, Field notes, Page photos, Menu and footer), edit labeled
+  boxes, choose the gold headline word, switch home sections on or off, and
+  pick page photos from the gallery or upload one. Save goes live at once.
+- Only changed fields are stored. Everything else keeps the wording in
+  `src/data/*.js`, so copy changed in code (e.g. the open de-slop PR) still
+  shows wherever nothing was edited. Saved fields whose path no longer
+  exists, or whose type doesn't match, are ignored.
+- `src/lib/pageContent.js` loads the changes before the first render
+  (`src/main.jsx`), giving up after 2 seconds and showing the code's
+  wording if the database is slow or down.
+- `src/data/homeSections.js` + `HomePage.jsx`: home sections can be hidden.
+- Not editable here (on purpose): link addresses, page titles/link previews
+  (`pageMeta.js`, used at build time), blog posts (markdown files).
+
+### Database (`apply_migration`)
+- `supabase/migrations/0015_page_content.sql`: table `page_content`
+  (page key, `overrides` jsonb, `updated_at`). RLS on; public read; writes
+  require `is_admin()`. Size and format checks. Security advisors: nothing
+  new (only the known accepted warnings).
+
+### Checks
+- `npm run lint`, `npm run build` pass; `npm audit --omit=dev`: 0.
+
+---
+
 ## 2026-11-24 — Take the AI-generated look out of the site (branch `claude/citc-deslop-opfn6w`, preview, not merged)
 
 ### Code
