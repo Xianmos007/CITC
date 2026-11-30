@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { home } from '../data/home.js';
+import { homeSections as show } from '../data/homeSections.js';
 import { galleryPage } from '../data/gallery.js';
 import { saturdayStrip, visionPhoto } from '../data/homePhotos.js';
 import { Seo } from '../components/Seo.jsx';
@@ -361,11 +362,13 @@ export function HomePage({ opportunities = [], partners = [], loading = false })
     <div className="page" ref={rootRef}>
       <Seo path="/" />
       <Hero partners={partners} opportunities={opportunities} loading={loading} />
-      <HowItWorks />
-      <Saturdays />
-      <FeaturedPartners partners={partners} />
-      <CurrentOpportunities opportunities={opportunities} loading={loading} />
-      <Vision />
+      {show.howItWorks && <HowItWorks />}
+      {show.saturdays && <Saturdays />}
+      {show.featuredPartners && <FeaturedPartners partners={partners} />}
+      {show.currentOpportunities && (
+        <CurrentOpportunities opportunities={opportunities} loading={loading} />
+      )}
+      {show.vision && <Vision />}
     </div>
   );
 }

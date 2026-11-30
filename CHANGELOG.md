@@ -6,6 +6,36 @@ Claude Code: add an entry at the end of every phase or manual change.
 
 ---
 
+## 2026-11-30 — Pages tab in the admin panel (branch `claude/project-thread-u5ajob`)
+
+### Code
+- New **Pages** tab in the admin panel (`src/pages/admin/PagesView.jsx`).
+  Pick a page (Home sections, Home text, Who we are, Partners, Find a need,
+  The Saturdays, Field notes, Page photos, Menu and footer), edit labeled
+  boxes, choose the gold headline word, switch home sections on or off, and
+  pick page photos from the gallery or upload one. Save goes live at once.
+- Only changed fields are stored. Everything else keeps the wording in
+  `src/data/*.js`, so copy changed in code (e.g. the open de-slop PR) still
+  shows wherever nothing was edited. Saved fields whose path no longer
+  exists, or whose type doesn't match, are ignored.
+- `src/lib/pageContent.js` loads the changes before the first render
+  (`src/main.jsx`), giving up after 2 seconds and showing the code's
+  wording if the database is slow or down.
+- `src/data/homeSections.js` + `HomePage.jsx`: home sections can be hidden.
+- Not editable here (on purpose): link addresses, page titles/link previews
+  (`pageMeta.js`, used at build time), blog posts (markdown files).
+
+### Database (`apply_migration`)
+- `supabase/migrations/0015_page_content.sql`: table `page_content`
+  (page key, `overrides` jsonb, `updated_at`). RLS on; public read; writes
+  require `is_admin()`. Size and format checks. Security advisors: nothing
+  new (only the known accepted warnings).
+
+### Checks
+- `npm run lint`, `npm run build` pass; `npm audit --omit=dev`: 0.
+
+---
+
 ## 2026-11-12 — Featured volunteer needs listed first (branch `claude/project-thread-r382yy`)
 
 ### Code

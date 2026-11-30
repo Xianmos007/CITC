@@ -328,3 +328,19 @@ export async function deleteGalleryCategory(id) {
   const { error } = await supabase.from('gallery_categories').delete().eq('id', id);
   if (error) throw new Error(error.message);
 }
+
+// ---- Page content (admin "Pages" tab) ----
+// One row per page; `overrides` holds only the fields changed here.
+
+export async function adminListPageContent() {
+  const { data, error } = await supabase.from('page_content').select('page, overrides, updated_at');
+  if (error) throw new Error(error.message);
+  return Object.fromEntries((data || []).map((r) => [r.page, r]));
+}
+
+export async function savePageOverrides(page, overrides) {
+  const { error } = await supabase
+    .from('page_content')
+    .upsert({ page, overrides, updated_at: new Date().toISOString() }, { onConflict: 'page' });
+  if (error) throw new Error(error.message);
+}
