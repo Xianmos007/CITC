@@ -8,6 +8,8 @@ import { PartnersPage } from './pages/PartnersPage.jsx';
 import { BlogIndex } from './pages/BlogIndex.jsx';
 import { BlogPost } from './pages/BlogPost.jsx';
 import { GalleryPage } from './pages/GalleryPage.jsx';
+import { CustomPage } from './pages/CustomPage.jsx';
+import { customPages } from './lib/pageContent.js';
 import { VolunteerPage } from './pages/volunteer/VolunteerPage.jsx';
 import { OppModal } from './pages/volunteer/OppModal.jsx';
 import { useContent } from './hooks/useContent.js';
@@ -83,6 +85,7 @@ export default function App() {
         />
         <Route path="blog" element={<BlogIndex />} />
         <Route path="blog/:slug" element={<BlogPost />} />
+        <Route path=":slug" element={<CustomOrNotFound />} />
         <Route path="*" element={<NotFound />} />
       </Route>
       <Route path="/admin" element={<Navigate to="/#admin" replace />} />
@@ -141,6 +144,13 @@ function VolunteerRoute({ opportunities, loading }) {
       )}
     </>
   );
+}
+
+// A page made in the admin panel (Pages tab), or "not found".
+function CustomOrNotFound() {
+  const { slug } = useParams();
+  const page = customPages.find((p) => p.slug === slug);
+  return page ? <CustomPage page={page} /> : <NotFound />;
 }
 
 function NotFound() {

@@ -379,3 +379,29 @@
   .pages-list-item { border: 1px solid var(--rule); padding: 8px 10px; }
   .pages-list-item.active { box-shadow: none; border-color: var(--accent); padding-left: 10px; }
 }
+
+/* ---- New pages ---- */
+.pages-list-heading { font-family: var(--mono); font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--fg-3); padding: 18px 4px 8px; border-bottom: 1px solid var(--rule); }
+.pages-new { color: var(--accent); }
+.pages-templates { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; margin-top: 12px; }
+.pages-template {
+  display: flex; flex-direction: column; gap: 8px; text-align: left; padding: 18px;
+  background: var(--bg-2); border: 1px solid var(--rule); border-radius: var(--radius-1); cursor: pointer;
+  font-family: var(--sans); font-size: 14px; color: var(--fg-2); line-height: 1.5;
+}
+.pages-template:hover, .pages-template:focus-visible { border-color: var(--citc-ink-soft); }
+.pages-template strong { font-family: var(--serif); font-size: 22px; font-weight: 500; color: var(--fg-1); }
+.pages-template-sketch { display: grid; gap: 6px; height: 96px; padding: 10px; background: var(--citc-paper); border: 1px solid var(--rule); }
+.pages-template-sketch i { display: block; background: var(--rule); }
+.pages-template-sketch.simple { grid-template-rows: 10px 34px 6px 6px; }
+.pages-template-sketch.sections { grid-template-columns: 1fr 1fr; grid-template-rows: 10px 1fr 1fr; }
+.pages-template-sketch.sections i:first-child { grid-column: 1 / -1; }
+.pages-template-sketch.sections i:last-child { grid-column: 1 / -1; background: var(--citc-ink-soft); opacity: 0.35; }
+.pages-slug { display: flex; align-items: stretch; }
+.pages-slug span { display: flex; align-items: center; padding: 0 10px; font-family: var(--sans); font-size: 14px; color: var(--fg-3); background: var(--bg-2); border: 1px solid var(--rule); border-right: 0; }
+.pages-slug input { flex: 1; min-width: 0; }
+.pages-block-actions { display: flex; gap: 16px; margin-bottom: 8px; }
+@media (max-width: 760px) {
+  .pages-list-heading { width: 100%; border: 0; padding: 8px 0 0; }
+  .pages-slug span { font-size: 12px; padding: 0 6px; }
+}
