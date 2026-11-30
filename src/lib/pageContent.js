@@ -81,16 +81,41 @@ export function applyOverrides(key, overrides) {
   }
 }
 
+// New pages made in the admin panel (published ones only), filled in by
+// loadPageContent. App.jsx shows one when its address is visited.
+export const customPages = [];
+
+function withTimeout(query, ms) {
+  const timeout = new Promise((resolve) => setTimeout(() => resolve({ data: null }), ms));
+  return Promise.race([query, timeout]);
+}
+
 // Called once in main.jsx before the first render. Never throws, and
 // gives up after `timeoutMs` so a slow database never holds the site up.
 export async function loadPageContent(timeoutMs = 2000) {
   if (!isSupabaseReady) return;
   try {
-    const query = supabase.from('page_content').select('page, overrides');
-    const timeout = new Promise((resolve) => setTimeout(() => resolve({ data: null }), timeoutMs));
-    const { data, error } = await Promise.race([query, timeout]);
-    if (error || !Array.isArray(data)) return;
-    data.forEach((row) => applyOverrides(row.page, row.overrides));
+    const [edits, pages] = await Promise.all([
+      withTimeout(supabase.from('page_content').select('page, overrides'), timeoutMs),
+      withTimeout(
+        supabase
+          .from('custom_pages')
+          .select('slug, title, template, content, in_menu, menu_label, sort_order')
+          .eq('published', true)
+          .order('sort_order', { ascending: true })
+          .order('created_at', { ascending: true }),
+        timeoutMs
+      ),
+    ]);
+    if (!edits.error && Array.isArray(edits.data)) {
+      edits.data.forEach((row) => applyOverrides(row.page, row.overrides));
+    }
+    if (!pages.error && Array.isArray(pages.data)) {
+      customPages.push(...pages.data);
+      pages.data
+        .filter((pg) => pg.in_menu)
+        .forEach((pg) => site.navLinks.push({ to: `/${pg.slug}`, label: pg.menu_label || pg.title }));
+    }
   } catch (e) {
     console.error('[CITC] loadPageContent error:', e);
   }

@@ -714,3 +714,16 @@ a.logo-mark,a.nav-link,a.nav-cta,a.mobile-nav-link,a.mobile-nav-cta,a.card-link,
   .scene .vent{opacity:0 !important;}
   .collage-photo{opacity:1 !important;transform:rotate(var(--rot,0deg)) !important;}
 }
+
+/* ---- Pages made in the admin panel (CustomPage.jsx) ---- */
+.custom-prose{max-width:680px;}
+.custom-block{display:grid;grid-template-columns:1fr;gap:clamp(28px,5vw,72px);align-items:center;}
+.custom-block.has-photo{grid-template-columns:1.1fr 1fr;}
+.custom-block.has-photo.flip > img{order:-1;}
+.custom-block h2{font-size:clamp(30px,3.4vw,42px);line-height:1.1;margin-top:12px;}
+.custom-block .eyebrow{display:block;}
+.custom-block-photo{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;border-radius:var(--radius-1);}
+@media (max-width:860px){
+  .custom-block.has-photo{grid-template-columns:1fr;}
+  .custom-block.has-photo.flip > img{order:0;}
+}

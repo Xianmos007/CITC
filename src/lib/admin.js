@@ -344,3 +344,50 @@ export async function savePageOverrides(page, overrides) {
     .upsert({ page, overrides, updated_at: new Date().toISOString() }, { onConflict: 'page' });
   if (error) throw new Error(error.message);
 }
+
+// ---- New pages (admin "Pages" tab → New page) ----
+
+export async function adminListCustomPages() {
+  const { data, error } = await supabase
+    .from('custom_pages')
+    .select('*')
+    .order('sort_order', { ascending: true })
+    .order('created_at', { ascending: true });
+  if (error) throw new Error(error.message);
+  return data || [];
+}
+
+// Creates the page when it has no id yet, otherwise updates it.
+// Returns the page's id.
+export async function saveCustomPage(page) {
+  const fields = {
+    slug: page.slug,
+    title: page.title,
+    template: page.template,
+    content: page.content,
+    in_menu: page.in_menu,
+    menu_label: page.menu_label || null,
+    published: page.published,
+    updated_at: new Date().toISOString(),
+  };
+  if (page.id) {
+    const { error } = await supabase.from('custom_pages').update(fields).eq('id', page.id);
+    if (error) throw new Error(friendlyPageError(error));
+    return page.id;
+  }
+  const id = crypto.randomUUID();
+  const { error } = await supabase.from('custom_pages').insert({ id, ...fields });
+  if (error) throw new Error(friendlyPageError(error));
+  return id;
+}
+
+export async function deleteCustomPage(id) {
+  const { error } = await supabase.from('custom_pages').delete().eq('id', id);
+  if (error) throw new Error(error.message);
+}
+
+function friendlyPageError(error) {
+  if (error.code === '23505') return 'Another page already uses that address. Pick a different one.';
+  if (/slug_format/.test(error.message)) return 'That address can’t be used. Use lowercase letters, numbers and dashes, and not the name of an existing page.';
+  return error.message;
+}

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { EDITABLE_PAGES, DEFAULTS, getAt } from '../../lib/pageContent.js';
-import { adminListPageContent, savePageOverrides, adminListGalleryPhotos } from '../../lib/admin.js';
+import { adminListPageContent, savePageOverrides, adminListGalleryPhotos, adminListCustomPages } from '../../lib/admin.js';
+import { CustomPageEditor } from './CustomPageEditor.jsx';
 import { PhotoDropzone } from './components/PhotoDropzone.jsx';
 
 // =====================================================================
@@ -142,6 +143,16 @@ export function PagesView() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [custom, setCustom] = useState(null); // id of a new page being edited, or 'new'
+  const [customList, setCustomList] = useState([]);
+
+  const refreshCustom = useCallback(async () => {
+    try {
+      setCustomList(await adminListCustomPages());
+    } catch {
+      setCustomList([]);
+    }
+  }, []);
 
   const page = EDITABLE_PAGES.find((p) => p.key === pageKey);
   const defaults = DEFAULTS[pageKey];
@@ -174,6 +185,7 @@ export function PagesView() {
   useEffect(() => {
     (async () => {
       await load();
+      await refreshCustom();
       try {
         const rows = await adminListGalleryPhotos();
         setGallery(rows.filter((r) => r.image_url));
@@ -181,7 +193,7 @@ export function PagesView() {
         // No gallery photos to pick from; uploading still works.
       }
     })();
-  }, [load]);
+  }, [load, refreshCustom]);
 
   const valueOf = (path) => (path in draft ? draft[path] : getAt(defaults, path));
 
@@ -193,11 +205,18 @@ export function PagesView() {
     setDraft(next);
   };
 
+  const openCustom = (id) => {
+    if (!custom && dirty && !window.confirm('You have changes on this page that are not saved. Leave without saving?')) return;
+    clearDraft(pageKey);
+    setCustom(id);
+  };
+
   const choosePage = (key) => {
-    if (key === pageKey) return;
+    if (key === pageKey && !custom) return;
     if (dirty && !window.confirm('You have changes on this page that are not saved. Leave without saving?')) return;
     clearDraft(pageKey);
     setNotice('');
+    setCustom(null);
     setPageKey(key);
   };
 
@@ -236,9 +255,11 @@ export function PagesView() {
     <>
       <div className="admin-head">
         <h2>Pages</h2>
-        <a className="btn btn-ghost btn-sm" href={page.path} target="_blank" rel="noreferrer">
-          View this page <span className="arrow">→</span>
-        </a>
+        {!custom && (
+          <a className="btn btn-ghost btn-sm" href={page.path} target="_blank" rel="noreferrer">
+            View this page <span className="arrow">→</span>
+          </a>
+        )}
       </div>
       {error && <div className="admin-error">{error}</div>}
       {loading && <p>Loading…</p>}
@@ -258,8 +279,31 @@ export function PagesView() {
                 </button>
               );
             })}
+            <span className="pages-list-heading">New pages</span>
+            {customList.map((cp) => (
+              <button
+                key={cp.id}
+                className={`pages-list-item ${custom === cp.id ? 'active' : ''}`}
+                onClick={() => openCustom(cp.id)}
+              >
+                {cp.title}
+                {!cp.published && <span className="pages-count">Hidden</span>}
+              </button>
+            ))}
+            <button className={`pages-list-item pages-new ${custom === 'new' ? 'active' : ''}`} onClick={() => openCustom('new')}>
+              + New page
+            </button>
           </nav>
 
+          {custom ? (
+            <CustomPageEditor
+              key={custom}
+              id={custom}
+              gallery={gallery}
+              onSaved={(id) => { setCustom(id); refreshCustom(); }}
+              onDeleted={() => { setCustom(null); refreshCustom(); }}
+            />
+          ) : (
           <div className="pages-form">
             <p className="pages-intro">
               Change the words below and press Save. Anything you leave alone keeps the site's original
@@ -297,13 +341,14 @@ export function PagesView() {
               {notice && <span className="pages-notice">{notice}</span>}
             </div>
           </div>
+          )}
         </div>
       )}
     </>
   );
 }
 
-function Field({ field, label, value, changed, onChange, onReset, headlineWords, gallery, onError }) {
+export function Field({ field, label, value, changed, onChange, onReset, headlineWords, gallery, onError }) {
   const id = `pf-${field.path.replace(/\./g, '-')}`;
   const head = (
     <div className="pages-field-head">
@@ -397,7 +442,7 @@ function Field({ field, label, value, changed, onChange, onReset, headlineWords,
     return (
       <div className={`field pages-field ${changed ? 'changed' : ''}`}>
         {head}
-        <img className="pages-photo-current" src={value} alt="" />
+        {value ? <img className="pages-photo-current" src={value} alt="" /> : <span className="hint">No photo yet.</span>}
         {gallery.length > 0 && (
           <details className="admin-disclosure">
             <summary>Choose from the gallery</summary>

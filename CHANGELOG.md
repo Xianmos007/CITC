@@ -6,6 +6,27 @@ Claude Code: add an entry at the end of every phase or manual change.
 
 ---
 
+## 2026-11-30 — New pages from templates (branch `claude/project-thread-u5ajob`)
+
+### Code
+- Pages tab → **+ New page**: choose a template, name the page, set its
+  address (thechurchinthecity.org/<address>), show or hide it, and add it
+  to the menu with its own label. Delete is in the same editor (asks first).
+- Two templates (`src/data/pageTemplates.js`): **Simple page** (heading,
+  wide photo, paragraphs, optional invitation) and **Sections page**
+  (heading, photo-and-text blocks that alternate sides, invitation).
+- `src/pages/CustomPage.jsx` draws them with the site's existing styles;
+  `App.jsx` serves `/:slug` from published pages, otherwise "not found".
+  Pages and menu links load with the page text before the first render.
+- Button links accept only a site path, an https address or mailto.
+
+### Database (`apply_migration`)
+- `supabase/migrations/0016_custom_pages.sql`: table `custom_pages`. RLS on;
+  public reads published rows only; writes require `is_admin()`. Address
+  format and reserved names checked in the database. Advisors: nothing new.
+
+---
+
 ## 2026-11-30 — Pages tab in the admin panel (branch `claude/project-thread-u5ajob`)
 
 ### Code
