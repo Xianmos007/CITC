@@ -83,6 +83,8 @@ function oppPayload(fields) {
     is_published: fields.is_published ?? true,
   };
   if ('image_url' in fields) payload.image_url = fields.image_url || null;
+  // Sent only when present, so saves keep working before 0017 has run.
+  if ('signup_url' in fields) payload.signup_url = fields.signup_url?.trim() || null;
   return payload;
 }
 

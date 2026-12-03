@@ -286,15 +286,19 @@ function CurrentOpportunities({ opportunities = [], loading = false }) {
                     </h3>
                     <div className="meta">{[time, place, o.partner].filter(Boolean).join(' · ')}</div>
                   </div>
-                  <div className={`progress ${filled >= total ? 'full' : ''}`}>
-                    <div className="bar">
-                      <div style={{ width: `${Math.min((filled / total) * 100, 100)}%` }}></div>
+                  {o.signupUrl ? (
+                    <div className="opp-external">Sign-up is through {o.partner || 'the partner'}</div>
+                  ) : (
+                    <div className={`progress ${filled >= total ? 'full' : ''}`}>
+                      <div className="bar">
+                        <div style={{ width: `${Math.min((filled / total) * 100, 100)}%` }}></div>
+                      </div>
+                      <div className="lbl">
+                        <span className="filled">{filled >= total ? 'Full · waitlist' : `${filled} signed up`}</span>
+                        <span>of {total}</span>
+                      </div>
                     </div>
-                    <div className="lbl">
-                      <span className="filled">{filled >= total ? 'Full · waitlist' : `${filled} signed up`}</span>
-                      <span>of {total}</span>
-                    </div>
-                  </div>
+                  )}
                   <span className="link">View <span className="arrow">→</span></span>
                 </div>
               );

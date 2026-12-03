@@ -167,8 +167,14 @@ export function OpportunitiesView({ presetPartnerId, onPresetUsed }) {
                     <td className="row-title">{r.title}</td>
                     <td>{r.partner?.name || '—'}</td>
                     <td>
-                      {c.confirmed} / {r.total_spots}
-                      {c.waitlist > 0 && <span className="admin-sub"> +{c.waitlist} waitlist</span>}
+                      {o.signupUrl ? (
+                        <span className="admin-sub">Partner&rsquo;s site</span>
+                      ) : (
+                        <>
+                          {c.confirmed} / {r.total_spots}
+                          {c.waitlist > 0 && <span className="admin-sub"> +{c.waitlist} waitlist</span>}
+                        </>
+                      )}
                     </td>
                     <td>
                       {!r.is_published ? (

@@ -6,6 +6,29 @@ Claude Code: add an entry at the end of every phase or manual change.
 
 ---
 
+## 2026-12-03 — Partner sign-up links on opportunities (branch `claude/project-thread-47vybl`)
+
+### Code
+- Opportunities can carry a partner's own sign-up page. When set, the card
+  and home row say "Sign-up is through <partner>" instead of the spots bar,
+  and the opened need shows a "Sign up on their site" button that opens the
+  partner's page in a new tab. CITC's signup form and spots count are hidden.
+- Admin editor: new "Partner's sign-up page (optional)" field under
+  Settings (https only); the opportunities list shows "Partner's site" in
+  place of the count. The share text message drops the spots-left line.
+- Works before the migration: the field is only sent when used.
+
+### Database (`apply_migration`, after Cristian's yes)
+- `supabase/migrations/0017_opportunity_signup_url.sql`: nullable
+  `opportunities.signup_url`, https-only check. Existing RLS covers it.
+
+### Data (after Cristian's yes)
+- Two North Brevard Charities needs (Amanda Cazzolla OK'd posting, Dec 2):
+  "Toys for Kids: holiday elves" (Dec 8 and 9, Melbourne) and "Thrift store
+  shifts" (ongoing, Mon to Sat), each linking to NBC's sign-up page.
+
+---
+
 ## 2026-11-30 — New pages from templates (branch `claude/project-thread-u5ajob`)
 
 ### Code

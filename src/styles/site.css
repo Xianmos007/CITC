@@ -223,6 +223,8 @@ body[data-motion="off"] *, body[data-motion="off"] *::before, body[data-motion="
 .progress .lbl .filled{font-weight:600;color:var(--fg-1);}
 .progress.full .bar > div{background:var(--ok);}
 .progress.full .lbl .filled{color:var(--citc-sage-deep);}
+/* Needs whose sign-up is on the partner's own site (no spots bar). */
+.opp-external{font-size:13.5px;color:var(--fg-3);padding-top:8px;border-top:1px solid var(--rule);}
 
 /* ===== vision: the one dark moment ===== */
 .vision-wrap{padding:0 16px var(--section-pad-y);}
@@ -390,6 +392,7 @@ body[data-motion="off"] *, body[data-motion="off"] *::before, body[data-motion="
 .opp-card-partner{font-size:14px;color:var(--fg-3);}
 .opp-card p{font-size:15.5px;line-height:1.6;color:var(--fg-2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:4px 0 8px;}
 .opp-card .progress{width:100%;margin-top:auto;padding-top:12px;}
+.opp-card .opp-external{width:100%;margin-top:auto;}
 .opp-card .opp-cta{display:inline-flex;align-items:center;gap:8px;margin-top:14px;font-size:15px;font-weight:600;color:var(--fg-1);}
 .opp-card .opp-cta .arrow{display:inline-block;transition:transform .25s var(--ease);}
 .opp-card:hover .opp-cta .arrow{transform:translateX(4px);}
@@ -654,7 +657,7 @@ a.logo-mark,a.nav-link,a.nav-cta,a.mobile-nav-link,a.mobile-nav-cta,a.card-link,
   .footer-grid{grid-template-columns:1fr 1fr;gap:36px;}
   .footer-brand{grid-column:1/-1;}
   .opp-row{grid-template-columns:auto 1fr;gap:16px 18px;padding:16px;}
-  .opp-row .progress{grid-column:1/-1;}
+  .opp-row .progress,.opp-row .opp-external{grid-column:1/-1;}
   .opp-row .link{display:none;}
   .partner-full{grid-template-columns:1fr;}
   .cta-band .actions,.cta-band .actions.stack{justify-content:flex-start;align-items:flex-start;}
