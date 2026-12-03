@@ -36,6 +36,10 @@ export const pageMeta = {
     title: 'The Saturdays · Church in the City',
     description: 'Photos from Saturdays serving across Titusville with our partner ministries.',
   },
+  '/links': {
+    title: 'Church in the City · Titusville, FL',
+    description: 'Learn what Church in the City is, or find a way to serve in Titusville this week.',
+  },
   '/blog': {
     title: 'Field notes · Church in the City',
     description: 'Stories, reflections, and updates from churches working together across our city.',

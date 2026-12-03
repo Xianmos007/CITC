@@ -9,6 +9,7 @@ import { BlogIndex } from './pages/BlogIndex.jsx';
 import { BlogPost } from './pages/BlogPost.jsx';
 import { GalleryPage } from './pages/GalleryPage.jsx';
 import { CustomPage } from './pages/CustomPage.jsx';
+import { LinksPage } from './pages/LinksPage.jsx';
 import { customPages } from './lib/pageContent.js';
 import { VolunteerPage } from './pages/volunteer/VolunteerPage.jsx';
 import { OppModal } from './pages/volunteer/OppModal.jsx';
@@ -88,6 +89,8 @@ export default function App() {
         <Route path=":slug" element={<CustomOrNotFound />} />
         <Route path="*" element={<NotFound />} />
       </Route>
+      {/* The social media "link in bio" page: stands alone, no menu or footer. */}
+      <Route path="/links" element={<LinksPage />} />
       <Route path="/admin" element={<Navigate to="/#admin" replace />} />
     </Routes>
   );

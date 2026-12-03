@@ -6,6 +6,23 @@ Claude Code: add an entry at the end of every phase or manual change.
 
 ---
 
+## 2026-12-03 — Link-in-bio page at /links (branch `claude/project-thread-hpudkt`)
+
+### Code
+- New standalone page at `/links` for the Instagram and Facebook bios: the
+  name, "Seek the welfare of the city.", and two choices, "What's Church in
+  the City?" (opens /who) and "Serve now" (opens /volunteer), over the
+  homepage's Titusville sunrise scene. No menu or footer. Words live in
+  `src/data/links.js`.
+- Share preview title and description for `/links` in `pageMeta.js`, so
+  the prerender writes `dist/links/index.html`.
+- `links` added to the reserved slugs for custom pages.
+
+### Database / services
+- None.
+
+---
+
 ## 2026-12-03 — Partner sign-up links on opportunities (branch `claude/project-thread-47vybl`)
 
 ### Code
