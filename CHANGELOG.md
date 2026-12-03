@@ -6,7 +6,7 @@ Claude Code: add an entry at the end of every phase or manual change.
 
 ---
 
-## 2026-12-03 — Yard help request page at /help (branch `claude/project-thread-sbtg30`)
+## 2026-12-03 — Yard help request page at /help
 
 ### Code
 - New page at `/help` where a neighbor can put their name on the yard help
@@ -34,7 +34,12 @@ Claude Code: add an entry at the end of every phase or manual change.
 - Google Sheet "Yard help requests" made in Cristian's Drive, in the
   Church in the City folder: Requests tab (status dropdown, filters) and
   a Summary tab with counts by status and by how people heard about us.
-- Not yet applied or deployed: waits on Cristian's yes to go live.
+- Applied migration 0018 and deployed `notify-help-request` (verify_jwt off,
+  like `send-signup-emails`) on Cristian's yes, Dec 3. Security advisors:
+  nothing new (only the known, accepted warnings).
+- `npm audit --omit=dev`: 0 vulnerabilities.
+- Still to do: Cristian's one-time Apps Script deploy, then set the
+  `HELP_SHEET_URL` and `HELP_SHEET_TOKEN` secrets so requests reach the sheet.
 
 ---
 
