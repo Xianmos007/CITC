@@ -107,7 +107,8 @@ export function OppModal({ oppId, opportunities = [], loading = false, close }) 
 
   // Use the live count if we have it, otherwise the static fallback
   const filled = liveFilled !== null ? liveFilled : o.filled;
-  const full = filled >= o.total;
+  const external = o.signupUrl;
+  const full = !external && filled >= o.total;
   const bring = (o.bring || []).filter((b) => String(b).trim());
 
   // -------------------------------------------------------------------
@@ -224,7 +225,7 @@ export function OppModal({ oppId, opportunities = [], loading = false, close }) 
           )}
 
           {/* FORM STATE */}
-          {state === 'form' && (
+          {state === 'form' && !external && (
             <form id="signup-form" onSubmit={handleSubmit} className="signup-form">
               <p className="lede" style={{ marginBottom: 20 }}>
                 {full
@@ -300,10 +301,14 @@ export function OppModal({ oppId, opportunities = [], loading = false, close }) 
         </div>
 
         <div className="modal-foot">
-          <span className="spots">
-            <strong>{filled}</strong> of {o.total}{' '}
-            {full ? 'spots filled · waitlist open' : 'signed up'}
-          </span>
+          {external ? (
+            <span className="spots">Sign-up is on {o.partner || 'the partner'}&rsquo;s site</span>
+          ) : (
+            <span className="spots">
+              <strong>{filled}</strong> of {o.total}{' '}
+              {full ? 'spots filled · waitlist open' : 'signed up'}
+            </span>
+          )}
           <div className="modal-actions">
             {/* DONE — show close + calendar button */}
             {state === 'done' && (
@@ -365,13 +370,24 @@ export function OppModal({ oppId, opportunities = [], loading = false, close }) 
                 <button className="btn btn-ghost" onClick={close}>
                   Not this one
                 </button>
-                <button
-                  className="btn btn-primary"
-                  onClick={() => setState('form')}
-                >
-                  {full ? 'Join waitlist' : 'I\u2019ll be there'}{' '}
-                  <span className="arrow">→</span>
-                </button>
+                {external ? (
+                  <a
+                    className="btn btn-primary"
+                    href={external}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Sign up on their site <span className="arrow">→</span>
+                  </a>
+                ) : (
+                  <button
+                    className="btn btn-primary"
+                    onClick={() => setState('form')}
+                  >
+                    {full ? 'Join waitlist' : 'I\u2019ll be there'}{' '}
+                    <span className="arrow">→</span>
+                  </button>
+                )}
               </>
             )}
           </div>

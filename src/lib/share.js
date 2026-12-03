@@ -21,6 +21,7 @@ export function textMessage(o) {
   if (date) msg += `, ${date}`;
   if (time) msg += ` at ${time}`;
   msg += '. ';
+  if (o.signupUrl) return `${msg}Details and sign-up: ${oppLink(o.id)}`;
   msg += left === 0 ? 'Waitlist open' : `${left} ${left === 1 ? 'spot' : 'spots'} left`;
   return `${msg}: ${oppLink(o.id)}`;
 }

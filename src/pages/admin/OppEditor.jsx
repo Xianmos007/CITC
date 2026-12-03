@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createOpportunity, createOpportunities, saveOpportunity } from '../../lib/admin.js';
-import { mapOpportunity } from '../../lib/content.js';
+import { mapOpportunity, safeSignupUrl } from '../../lib/content.js';
 import { copyText, textMessage } from '../../lib/share.js';
 import { OppCard } from '../../components/OppCard.jsx';
 import { OppModalHead, OppDetailsBody } from '../volunteer/OppModal.jsx';
@@ -46,10 +46,12 @@ function rowToForm(row) {
     coordinator_note: row?.coordinator_note || '',
     image_url: row?.image_url || '',
     total_spots: row?.total_spots ?? 6,
+    signup_url: row?.signup_url || '',
     kind: row?.kind ?? 'Hands-on',
     skill_tags: Array.isArray(row?.skill_tags) ? row.skill_tags : [],
     is_featured: Boolean(row?.is_featured),
     is_published: row?.is_published ?? true,
+    hadSignupColumn: Boolean(row && 'signup_url' in row),
   };
 }
 
@@ -73,6 +75,8 @@ function formToPayload(f, showOverrides) {
     coordinator_note: f.coordinator_note,
     image_url: f.image_url || null,
     total_spots: Number(f.total_spots) || 1,
+    // Only sent when used, so saves keep working before 0017 has run.
+    ...(f.signup_url.trim() || f.hadSignupColumn ? { signup_url: f.signup_url.trim() || null } : {}),
     kind: f.kind,
     skill_tags: f.skill_tags,
     is_featured: f.is_featured,
@@ -182,6 +186,8 @@ export function OppEditor({ opp, copyFrom, presetPartnerId, rows = [], partners 
     if (!f.partner_id) e.partner_id = 'Choose the partner ministry.';
     if (!f.is_ongoing && !f.event_date) e.event_date = 'Pick a date, or check “Ongoing / no fixed date”.';
     if (f.duration === 'custom' && !f.duration_custom.trim()) e.duration_custom = 'Describe the duration, or pick one.';
+    if (f.signup_url.trim() && !safeSignupUrl(f.signup_url))
+      e.signup_url = 'Use the full address, starting with https://';
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -529,6 +535,25 @@ export function OppEditor({ opp, copyFrom, presetPartnerId, rows = [], partners 
                 suggestions={tags}
                 placeholder="No skill needed — Enter to add"
               />
+            </div>
+            <div className={`field ${errors.signup_url ? 'error' : ''}`}>
+              <label htmlFor="oe-signup-url">Partner’s sign-up page (optional)</label>
+              <input
+                id="oe-signup-url"
+                type="url"
+                inputMode="url"
+                value={f.signup_url}
+                onChange={(e) => {
+                  set('signup_url', e.target.value);
+                  setErrors((er) => ({ ...er, signup_url: undefined }));
+                }}
+                placeholder="https://"
+              />
+              {fieldErr('signup_url')}
+              <span className="admin-hint">
+                When filled in, the sign-up button opens this page instead of our form, and the spots
+                count is hidden.
+              </span>
             </div>
             <label className="check">
               <input type="checkbox" checked={f.is_featured} onChange={(e) => set('is_featured', e.target.checked)} />

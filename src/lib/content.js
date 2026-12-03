@@ -49,7 +49,22 @@ export function mapOpportunity(row) {
     skills: asArray(row.skill_tags),
     // Absent column (pre-0009) and null both land here as null.
     image: row.image_url || null,
+    // Partner's own sign-up page (0017). When set, the site links there
+    // instead of showing CITC's signup form and spots count.
+    signupUrl: safeSignupUrl(row.signup_url),
   };
+}
+
+/** An https address, or null. Guards links to a partner's sign-up page. */
+export function safeSignupUrl(value) {
+  const v = String(value || '').trim();
+  if (!v) return null;
+  try {
+    const u = new URL(v);
+    return u.protocol === 'https:' && u.hostname.includes('.') ? u.href : null;
+  } catch {
+    return null;
+  }
 }
 
 function mapPartner(row) {
