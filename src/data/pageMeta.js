@@ -44,4 +44,9 @@ export const pageMeta = {
     title: 'Field notes · Church in the City',
     description: 'Stories, reflections, and updates from churches working together across our city.',
   },
+  '/help': {
+    title: 'Yard help · Church in the City',
+    description:
+      'Need a hand with your yard in Titusville? Put your name on the list, and volunteers from local churches will reach out if they can help.',
+  },
 };
