@@ -302,7 +302,7 @@ export function OppModal({ oppId, opportunities = [], loading = false, close }) 
 
         <div className="modal-foot">
           {external ? (
-            <span className="spots">Sign-up is on {o.partner || 'the partner'}&rsquo;s site</span>
+            <span className="spots">Sign-up is through {o.partner || 'the partner'}</span>
           ) : (
             <span className="spots">
               <strong>{filled}</strong> of {o.total}{' '}

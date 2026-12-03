@@ -12,7 +12,8 @@ Claude Code: add an entry at the end of every phase or manual change.
 - Opportunities can carry a partner's own sign-up page. When set, the card
   and home row say "Sign-up is through <partner>" instead of the spots bar,
   and the opened need shows a "Sign up on their site" button that opens the
-  partner's page in a new tab. CITC's signup form and spots count are hidden.
+  partner's page in a new tab ("Sign-up is through <partner>" in its
+  footer). CITC's signup form and spots count are hidden.
 - Admin editor: new "Partner's sign-up page (optional)" field under
   Settings (https only); the opportunities list shows "Partner's site" in
   place of the count. The share text message drops the spots-left line.
