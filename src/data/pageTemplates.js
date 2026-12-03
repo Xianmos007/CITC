@@ -4,7 +4,7 @@
 // New page). Everything here can be changed once the page exists.
 // ============================================================
 
-export const RESERVED_SLUGS = ['who', 'partners', 'volunteer', 'gallery', 'blog', 'admin', 'assets', 'api', 'p'];
+export const RESERVED_SLUGS = ['who', 'partners', 'volunteer', 'gallery', 'blog', 'links', 'admin', 'assets', 'api', 'p'];
 
 export const pageTemplates = {
   simple: {
