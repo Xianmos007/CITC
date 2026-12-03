@@ -6,6 +6,38 @@ Claude Code: add an entry at the end of every phase or manual change.
 
 ---
 
+## 2026-12-03 — Yard help request page at /help (branch `claude/project-thread-sbtg30`)
+
+### Code
+- New page at `/help` where a neighbor can put their name on the yard help
+  list (the QR code on the yard help cards points here). English and
+  Spanish (`?lang=es`, or the "En español" link). Says plainly above the
+  form that it isn't a promise: help depends on volunteers and dates, and
+  needs are looked at in order of urgency. Fields: name, phone or email
+  (one is required), street address, kind of help, details, best time,
+  how they heard about us (includes city code enforcement). Honeypot plus
+  a 3 second minimum, like the other public forms. Words live in
+  `src/data/help.js`.
+- `src/lib/helpRequests.js` inserts with a client UUID and no `.select()`,
+  then calls the `notify-help-request` edge function (fire and forget).
+- Share preview for `/help` in `pageMeta.js`; `help` added to reserved slugs.
+- `scripts/yard-help-sheet.gs`: Apps Script for the "Yard help requests"
+  Google Sheet. It adds each web request as a row and skips repeats.
+
+### Database / services
+- Migration `0018_help_requests.sql`: new `help_requests` table. RLS on;
+  the public may insert a new request only; reading and updating need
+  `is_admin()`. `notified_at` makes the alert run once per request.
+- New edge function `notify-help-request`: emails ADMIN_EMAIL the request
+  and posts it to the sheet's Apps Script web app when `HELP_SHEET_URL`
+  and `HELP_SHEET_TOKEN` are set. Never emails the neighbor.
+- Google Sheet "Yard help requests" made in Cristian's Drive, in the
+  Church in the City folder: Requests tab (status dropdown, filters) and
+  a Summary tab with counts by status and by how people heard about us.
+- Not yet applied or deployed: waits on Cristian's yes to go live.
+
+---
+
 ## 2026-12-03 — Link-in-bio page at /links (branch `claude/project-thread-hpudkt`)
 
 ### Code

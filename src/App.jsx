@@ -10,6 +10,7 @@ import { BlogPost } from './pages/BlogPost.jsx';
 import { GalleryPage } from './pages/GalleryPage.jsx';
 import { CustomPage } from './pages/CustomPage.jsx';
 import { LinksPage } from './pages/LinksPage.jsx';
+import { HelpPage } from './pages/HelpPage.jsx';
 import { customPages } from './lib/pageContent.js';
 import { VolunteerPage } from './pages/volunteer/VolunteerPage.jsx';
 import { OppModal } from './pages/volunteer/OppModal.jsx';
@@ -86,6 +87,7 @@ export default function App() {
         />
         <Route path="blog" element={<BlogIndex />} />
         <Route path="blog/:slug" element={<BlogPost />} />
+        <Route path="help" element={<HelpPage />} />
         <Route path=":slug" element={<CustomOrNotFound />} />
         <Route path="*" element={<NotFound />} />
       </Route>
