@@ -21,6 +21,7 @@ export const site = {
     { to: '/partners', label: 'Partners' },
     { to: '/blog', label: 'Field notes' },
     { to: '/gallery', label: 'The Saturdays' },
+    { to: '/help', label: 'Yard help' },
   ],
 
   // The footer
@@ -45,6 +46,7 @@ export const site = {
           { label: 'Find a need', to: '/volunteer' },
           { label: 'Post a need', href: postNeedHref },
           { label: 'Become a partner', href: becomePartnerHref },
+          { label: 'Ask for yard help', to: '/help' },
         ],
       },
       {
