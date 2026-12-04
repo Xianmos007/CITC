@@ -757,6 +757,11 @@ a.logo-mark,a.nav-link,a.nav-cta,a.mobile-nav-link,a.mobile-nav-cta,a.card-link,
   .custom-block.has-photo.flip > img{order:0;}
 }
 
+/* ---------- Home: yard help band ---------- */
+.section-head.yard-help{margin-bottom:0;}
+.yard-help-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;margin-top:24px;}
+.yard-help-actions .link{margin-top:0;}
+
 /* ---------- /help: yard help requests ---------- */
 .help-lang{display:flex;justify-content:flex-end;margin-bottom:12px;font-size:15px;}
 .help-body{padding-top:0;}

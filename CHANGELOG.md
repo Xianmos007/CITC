@@ -6,6 +6,24 @@ Claude Code: add an entry at the end of every phase or manual change.
 
 ---
 
+## 2026-12-04 — Links to the yard help page
+
+### Code
+- Menu (desktop and phone): new "Yard help" entry after The Saturdays,
+  pointing to `/help`. Added at the end of `site.navLinks` so menu wording
+  saved in the admin Pages tab keeps lining up.
+- Footer, "The city" column: new "Ask for yard help" link (added last in
+  the column for the same reason).
+- Home page: new yard help band between "This week's open hands" and the
+  vision section, with an "Ask for yard help" button and an "En español"
+  link (`/help?lang=es`). Words in `src/data/home.js` (`yardHelp`); it can
+  be switched off in the admin Pages tab ("Home: sections" > Yard help).
+
+### Database / services
+- None.
+
+---
+
 ## 2026-12-03 — Yard help request page at /help
 
 ### Code

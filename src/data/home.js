@@ -65,6 +65,19 @@ export const home = {
   },
 
 
+  // The yard help band near the bottom. The button opens /help, the
+  // page the yard help cards' QR code points to.
+  yardHelp: {
+    eyebrow: 'Yard help · Titusville',
+    headingStart: 'Need a hand with your',
+    headingEm: 'yard',
+    headingEnd: '?',
+    body:
+      "If mowing, trimming or hauling brush has gotten to be too much, put your name on our list. Volunteers from local churches help as they're able, starting with the most urgent needs.",
+    button: 'Ask for yard help',
+    spanishLink: 'En español',
+  },
+
   vision: {
     headingLine1: 'From an',
     headingLine1Em: 'event',
