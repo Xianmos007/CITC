@@ -20,6 +20,7 @@ const SECTION_LABELS = {
   saturdays: 'The Saturdays photos',
   featuredPartners: 'Featured partners',
   currentOpportunities: "This week's open needs",
+  yardHelp: 'Yard help',
   vision: 'Vision',
   foundation: 'Foundation',
   mission: 'Mission',

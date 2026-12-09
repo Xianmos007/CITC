@@ -315,6 +315,36 @@ function CurrentOpportunities({ opportunities = [], loading = false }) {
   );
 }
 
+/* ============ YardHelp ============ */
+function YardHelp() {
+  const { yardHelp } = home;
+  return (
+    <section className="section section-alt">
+      <div className="container">
+        <div className="section-head yard-help reveal">
+          <div>
+            <span className="eyebrow">{yardHelp.eyebrow}</span>
+            <h2>
+              {yardHelp.headingStart} <em>{yardHelp.headingEm}</em>{yardHelp.headingEnd}
+            </h2>
+          </div>
+          <div>
+            <p>{yardHelp.body}</p>
+            <div className="yard-help-actions">
+              <Link className="btn btn-primary" to="/help">
+                {yardHelp.button} <span className="arrow">→</span>
+              </Link>
+              <Link className="link" to="/help?lang=es" lang="es">
+                {yardHelp.spanishLink}
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /* ============ Vision ============ */
 function Vision() {
   const { vision } = home;
@@ -372,6 +402,7 @@ export function HomePage({ opportunities = [], partners = [], loading = false })
       {show.currentOpportunities && (
         <CurrentOpportunities opportunities={opportunities} loading={loading} />
       )}
+      {show.yardHelp && <YardHelp />}
       {show.vision && <Vision />}
     </div>
   );

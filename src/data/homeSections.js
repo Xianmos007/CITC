@@ -9,5 +9,6 @@ export const homeSections = {
   saturdays: true,
   featuredPartners: true,
   currentOpportunities: true,
+  yardHelp: true,
   vision: true,
 };
