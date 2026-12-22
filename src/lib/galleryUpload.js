@@ -41,7 +41,7 @@ function loadImage(file) {
  * Resize + compress to a JPEG Blob. Returns the original file unchanged
  * if it's already small and not an oversized type.
  */
-async function compressImage(file) {
+export async function compressImage(file) {
   // Non-bitmap types (e.g. SVG) or already-tiny files: skip processing.
   if (!file.type.startsWith('image/') || file.type === 'image/svg+xml') {
     return file;
