@@ -61,10 +61,10 @@ export const adminBackend = {
   },
 
   // ---- Photos ----
-  async upload(file) {
+  async upload(file, eventId) {
     const body = await compressImage(file);
     if (body.type && !/^image\/(jpeg|png|webp)$/.test(body.type)) throw new Error('That file isn’t a picture this app can keep.');
-    const path = `homes/${crypto.randomUUID()}.jpg`;
+    const path = `${eventId}/${crypto.randomUUID()}.jpg`;
     check(await supabase.storage.from(BUCKET).upload(path, body, { contentType: body.type || 'image/jpeg', cacheControl: '3600' }));
     return path;
   },
@@ -73,8 +73,14 @@ export const adminBackend = {
     const data = check(await supabase.storage.from(BUCKET).createSignedUrls(paths, LINK_SECONDS));
     return Object.fromEntries(data.filter((d) => d.signedUrl).map((d) => [d.path, d.signedUrl]));
   },
-  async removePhotos(paths) {
-    if (paths.length) check(await supabase.storage.from(BUCKET).remove(paths));
+  /** Every picture kept for this serve day, including ones taken off a page. */
+  async erasePhotos(eventId) {
+    for (;;) {
+      const files = check(await supabase.storage.from(BUCKET).list(eventId, { limit: 100 }));
+      if (!files.length) return;
+      const gone = check(await supabase.storage.from(BUCKET).remove(files.map((f) => `${eventId}/${f.name}`)));
+      if (!gone.length) throw new Error('The pictures couldn’t be erased.');
+    }
   },
 
   // ---- Planning Center and the yard help list ----
