@@ -30,6 +30,12 @@ anything he must do himself in plain steps; don't narrate work already done.
   (auth gate + tabs), one file per view (`OpportunitiesView`, `OppEditor`,
   `RosterDrawer`, `PartnersView`, `GalleryView`, `SignupsView`), shared
   pieces in `components/` (`Drawer`, `ChipInput`, `PhotoDropzone`)
+- `src/pages/serve-day/` — private Serve Day planning app at `/serve-day`
+  (admins, plus a name-and-code phone view for team leaders). Holds neighbors'
+  addresses: keep it admin-only, and never let `leaderView()` in
+  `supabase/functions/serve-day-leader/logic.js` return another team's people
+  or homes. `demo/` runs it with made-up people:
+  `npx vite build --config demo/vite.config.js`
 - `src/components/OppCard.jsx` — the public opportunity card, also used by the
   admin editor's live preview (as are `OppModalHead`/`OppDetailsBody`)
 - `src/lib/` — `supabase.js` (public client, no session), `supabaseAdmin.js`

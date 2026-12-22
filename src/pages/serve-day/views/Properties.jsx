@@ -22,7 +22,7 @@ export function Properties({ S, change, say, backend, at }) {
   const add = (extra, msg) => {
     const rec = blank(S, extra);
     change(msg, (s) => s.homes.push(rec));
-    go(`properties/${rec.id}`);
+    go(`properties-${rec.id}`);
   };
   const fromRequest = (r) => {
     add({
@@ -53,7 +53,7 @@ export function Properties({ S, change, say, backend, at }) {
       {S.homes.length > 0 && (
         <nav className="sd-ptabs" aria-label="Properties">
           {S.homes.map((x) => (
-            <a key={x.id} href={`#properties/${x.id}`} aria-current={x.id === h.id ? 'true' : undefined}>
+            <a key={x.id} href={`#properties-${x.id}`} aria-current={x.id === h.id ? 'true' : undefined}>
               {x.name}<small>{x.team ? team(S, x.team).name : 'No team'}, stop {x.stop}</small>
             </a>
           ))}

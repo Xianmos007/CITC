@@ -17,7 +17,7 @@ export function Overview({ S }) {
     return hs.map((h) => {
       const bad = missing.some((g) => g.home === h.id);
       return (
-        <a key={h.id} className={`sd-slot${bad ? ' sd-bad' : ''}`} href={`#properties/${h.id}`}>
+        <a key={h.id} className={`sd-slot${bad ? ' sd-bad' : ''}`} href={`#properties-${h.id}`}>
           {h.name}<small>{h.done ? 'Finished' : bad ? 'Tools missing' : 'Tools covered'}</small>
         </a>
       );
@@ -79,7 +79,7 @@ function toDo(S, missing) {
     else if (!S.codes.some((c) => c.team === t.id)) out.push(['#leaders', `Make a sign-in code for ${t.name}’s leader`]);
   });
   S.homes.forEach((h) => {
-    const at = `#properties/${h.id}`;
+    const at = `#properties-${h.id}`;
     if (!h.yes) out.push([at, `Get a yes from ${h.name}`]);
     if (!h.team) out.push([at, `Give ${h.name} a team`]);
     if (!pics(S, h.id).length) out.push([at, `Add pictures of ${h.name}’s place`]);

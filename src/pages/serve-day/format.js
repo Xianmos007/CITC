@@ -31,5 +31,5 @@ export const telLink = (phone) => `tel:${phone.replace(/[^\d+]/g, '')}`;
 /** Tools as a short line: "ladder, rake × 2" */
 export const toolLine = (tools) => Object.entries(tools).filter(([, q]) => q).map(([t, q]) => (TN[t] || t).toLowerCase() + (q > 1 ? ` × ${q}` : '')).join(', ');
 
-/** Open a screen of the app: go('properties/123') */
+/** Open a screen of the app: go('properties-123') */
 export const go = (hash) => { window.location.hash = hash; };

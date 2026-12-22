@@ -6,6 +6,47 @@ Claude Code: add an entry at the end of every phase or manual change.
 
 ---
 
+## 2026-12-22 — Serve Day planning app at /serve-day (built, not live yet)
+
+On the branch `claude/project-thread-r4m7k0`. Nothing below has been
+applied to the live site or database; that waits for Cristian's yes.
+
+### Code
+- New private app at `/serve-day` (not in the menu, `noindex`, its own
+  bundle). Signed-in admins get the planning side: people, teams, a page per
+  property (pictures, map, needs), tools matched to jobs, PDF team sheets, a
+  roster with shirt sizes, leader codes, settings. Everyone else gets the
+  team leader sign-in, and sees nothing until it succeeds.
+- `src/pages/serve-day/`: `PlanApp.jsx` and `views/` (admin), `LeaderApp.jsx`
+  and `LeaderTeam.jsx` (phone view), `useServeDay.js` and `changes.js` (saves
+  only the rows that changed; Undo), `backend.js` (Supabase),
+  `planningCenter.js` (attendee CSV and name pulls), `pdf.js`. Styles in
+  `src/styles/serve-day.css`, every class prefixed `sd-`.
+- The rules (tool matching, what a leader may see) are in
+  `supabase/functions/serve-day-leader/logic.js`, shared with the site.
+- The CSV is read in the browser. Birthdates, medical notes and home
+  addresses in it are never read or saved.
+- `demo/`: the same app with made-up people and no database, for previews.
+- Admin bar links to it. `serve-day` is a reserved page address.
+- New packages, agreed Dec 22: `jspdf`, `jspdf-autotable` (loaded only when
+  someone makes a PDF).
+
+### Database (written, not applied)
+- `0019_serve_day.sql`: `sd_events`, `sd_teams`, `sd_households`,
+  `sd_people`, `sd_homes`, `sd_photos`, `sd_loans`, `sd_asks`,
+  `sd_leader_codes`, `sd_leader_sessions`. Admins only through `is_admin()`;
+  the public role has no access. Private storage bucket `serve-day`.
+  `sd_leader_login` can only be called by the service role.
+
+### Services (to do at go-live)
+- Deploy edge functions `serve-day-leader` and `serve-day-pull`, both with
+  JWT checking off (each does its own check).
+- Secrets `PCO_APP_ID` and `PCO_SECRET` (a Planning Center access token),
+  entered by Cristian. Until then the CSV works on its own.
+- 30 days after Serve Day: Settings > Erase neighbors' details.
+
+---
+
 ## 2026-12-04 — Links to the yard help page
 
 ### Code

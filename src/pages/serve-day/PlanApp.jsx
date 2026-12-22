@@ -17,17 +17,17 @@ import { Settings } from './views/Settings.jsx';
 
 // =====================================================================
 // The planning side of the Serve Day app, for admins.
-// Screens live in the address (#people, #properties/<id>), so Back works
+// Screens live in the address (#people, #properties-<id>), so Back works
 // and a link opens the right one. `backend` does the reading and saving:
 // the real one is backend.js, and demo/ has one with made-up people.
 // =====================================================================
-const VIEWS = { overview: Overview, people: People, teams: Teams, properties: Properties, tools: Tools, print: Print, leaders: Leaders, settings: Settings };
+const VIEWS = { overview: Overview, people: People, teams: Teams, properties: Properties, tools: Tools, print: Print, leaders: Leaders, setup: Settings };
 const TABS = [['overview', 'Overview'], ['people', 'People'], ['teams', 'Teams'], ['properties', 'Properties'], ['tools', 'Tools']];
-const MORE = [['print', 'Print'], ['leaders', 'Leaders'], ['settings', 'Settings']];
+const MORE = [['print', 'Print'], ['leaders', 'Leaders'], ['setup', 'Settings']];
 
 const where = () => {
-  const [v, id = ''] = window.location.hash.slice(1).split('/');
-  return { view: VIEWS[v] ? v : 'overview', id };
+  const [, v = '', id = ''] = window.location.hash.match(/^#([a-z]+)-?(.*)$/) || [];
+  return { view: Object.hasOwn(VIEWS, v) ? v : 'overview', id };
 };
 
 export function PlanApp({ backend, onSignOut }) {
@@ -100,7 +100,7 @@ export function PlanApp({ backend, onSignOut }) {
       </header>
       {erasable && (
         <div className="sd-wrap" style={{ paddingTop: 18 }}>
-          <div className="sd-warn" style={{ marginBottom: 0 }}><span>It’s been 30 days. Time to erase the neighbors’ phones, addresses and pictures.</span><a className="sd-b sd-s" href="#settings">Open Settings</a></div>
+          <div className="sd-warn" style={{ marginBottom: 0 }}><span>It’s been 30 days. Time to erase the neighbors’ phones, addresses and pictures.</span><a className="sd-b sd-s" href="#setup">Open Settings</a></div>
         </div>
       )}
       <View S={S} change={change} say={say} backend={backend} at={at.id} pull={() => pull(false)} pulling={pulling} pcNote={pcNote} onSignOut={onSignOut} />

@@ -58,7 +58,7 @@ export function People({ S, change, say, pull, pulling, pcNote }) {
         <div>
           <b>Planning Center</b>
           <div className="sd-soft sd-sm">
-            {pcNote || `Names last pulled ${ago(S.event.pulledAt)}.`}{' '}
+            {pcNote || (S.event.pulledAt ? `Names last pulled ${ago(S.event.pulledAt)}.` : 'Names haven’t been pulled yet.')}{' '}
             {waiting ? `${plural(waiting, 'family is', 'families are')} waiting on tools and shirt sizes.` : S.event.fileAt ? `Answers file last loaded ${ago(S.event.fileAt)}.` : ''}
           </div>
         </div>
