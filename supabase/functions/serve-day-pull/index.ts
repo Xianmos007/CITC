@@ -114,8 +114,15 @@ Deno.serve(async (req) => {
       console.error('Answer lists failed', e.status || e.message);
     }
 
+    const people = usable.map(({ person, created, ...a }) => ({ ...a, answers: a.gone ? null : answers.of({ person, created }) }));
+    // Counts only, never names.
+    console.log('Pulled', JSON.stringify({
+      people: people.length, lists: answers.on, missing: answers.missing.length,
+      knownSize: people.filter((a) => a.answers?.knows.size).length, knownTools: people.filter((a) => a.answers?.knows.tools).length,
+    }));
+
     return json({
-      people: usable.map(({ person, created, ...a }) => ({ ...a, answers: a.gone ? null : answers.of({ person, created }) })),
+      people,
       skipped: list.length - usable.length,
       lists: { on: answers.on, missing: answers.missing },
     });

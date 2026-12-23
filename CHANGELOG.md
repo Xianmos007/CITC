@@ -6,10 +6,7 @@ Claude Code: add an entry at the end of every phase or manual change.
 
 ---
 
-## Not live yet — Tools, shirt sizes and churches without the file
-
-Waiting on Cristian's yes. Needs 25 answer lists in Planning Center People,
-then deploy `serve-day-pull` and merge.
+## 2026-12-23 — Serve Day: tools, shirt sizes and churches without the file
 
 ### Code
 - `supabase/functions/serve-day-pull/answers.js`: Planning Center's API has
@@ -21,6 +18,14 @@ then deploy `serve-day-pull` and merge.
 - `planningCenter.js`: a pull now fills in tools, sizes and churches, only
   when the answers changed, so edits made in the app stay. The attendee file
   still works and still gives the exact words and counts people typed.
+
+### Services (Cristian's yes, Dec 23)
+- Planning Center People: 25 lists named "Serve Day Jan 2027: ...", one per
+  answer on the January 23 sign-up. Keep their names as they are. New
+  choices on the form need a list here and a line in `answers.js`. The next
+  Serve Day needs its own set.
+- Redeployed `serve-day-pull` with the new `answers.js`, JWT checking off as
+  before (it checks for an admin itself).
 
 ---
 
