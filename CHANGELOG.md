@@ -6,6 +6,29 @@ Claude Code: add an entry at the end of every phase or manual change.
 
 ---
 
+## 2026-12-23 — Serve Day: tools, shirt sizes and churches without the file
+
+### Code
+- `supabase/functions/serve-day-pull/answers.js`: Planning Center's API has
+  no sign-up answers, but a People list can be built on one answer and the
+  API says who is on it. The pull refreshes our lists ("Serve Day Jan 2027:
+  size M", one per answer; the names are in that file), reads them, and
+  sends each person's answers along with the names. Without the lists it
+  works as before.
+- `planningCenter.js`: a pull now fills in tools, sizes and churches, only
+  when the answers changed, so edits made in the app stay. The attendee file
+  still works and still gives the exact words and counts people typed.
+
+### Services (Cristian's yes, Dec 23)
+- Planning Center People: 25 lists named "Serve Day Jan 2027: ...", one per
+  answer on the January 23 sign-up. Keep their names as they are. New
+  choices on the form need a list here and a line in `answers.js`. The next
+  Serve Day needs its own set.
+- Redeployed `serve-day-pull` with the new `answers.js`, JWT checking off as
+  before (it checks for an admin itself).
+
+---
+
 ## 2026-12-23 — Serve Day planning app at /serve-day
 
 Built Dec 22, put live Dec 23 on Cristian's yes.
@@ -43,8 +66,8 @@ Built Dec 22, put live Dec 23 on Cristian's yes.
 ### Services
 - Deployed edge functions `serve-day-leader` and `serve-day-pull`, both with
   JWT checking off (each does its own check).
-- Still to do: secrets `PCO_APP_ID` and `PCO_SECRET` (a Planning Center access token),
-  entered by Cristian. Until then the CSV works on its own.
+- Secrets `PCO_APP_ID` and `PCO_SECRET` (a Planning Center access token)
+  entered by Cristian Dec 23. First pull brought in all the sign-ups.
 - 30 days after Serve Day: Settings > Erase neighbors' details.
 
 ---

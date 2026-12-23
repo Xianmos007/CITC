@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { CHURCHES, SIZES, TN, coming, families, full, members, newId, team } from '../logic.js';
-import { looksWrong, mergeFile, readFile, toolNames } from '../planningCenter.js';
+import { looksWrong, mergeFile, readFile, toolNames, usesLists, wroteMore } from '../planningCenter.js';
 import { ago, plural } from '../format.js';
 import { AddTool, Field, Step, TeamOptions, ToolChips } from '../parts.jsx';
 
@@ -21,6 +21,7 @@ export function People({ S, change, say, pull, pulling, pcNote }) {
     return !words || `${m.map(full).join(' ')} ${h.church} ${toolNames(h.tools).join(' ')}`.toLowerCase().includes(words);
   });
   const waiting = all.filter((h) => !h.answers).length;
+  const auto = usesLists(S);
   const gone = S.people.filter((p) => p.away);
 
   const pick = async (e) => {
@@ -58,13 +59,13 @@ export function People({ S, change, say, pull, pulling, pcNote }) {
         <div>
           <b>Planning Center</b>
           <div className="sd-soft sd-sm">
-            {pcNote || (S.event.pulledAt ? `Names last pulled ${ago(S.event.pulledAt)}.` : 'Names haven’t been pulled yet.')}{' '}
+            {pcNote || (S.event.pulledAt ? `${auto ? 'Names, tools and shirt sizes' : 'Names'} last pulled ${ago(S.event.pulledAt)}.` : 'Names haven’t been pulled yet.')}{' '}
             {waiting ? `${plural(waiting, 'family is', 'families are')} waiting on tools and shirt sizes.` : S.event.fileAt ? `Answers file last loaded ${ago(S.event.fileAt)}.` : ''}
           </div>
         </div>
         <div className="sd-row">
           <button type="button" className="sd-b sd-s" onClick={pull} disabled={pulling}>{pulling ? 'Pulling…' : 'Pull now'}</button>
-          <button type="button" className={`sd-b sd-s${waiting || !all.length ? ' sd-p' : ''}`} onClick={() => picker.current.click()}>Load answers file</button>
+          <button type="button" className={`sd-b sd-s${!auto && (waiting || !all.length) ? ' sd-p' : ''}`} onClick={() => picker.current.click()}>Load answers file</button>
           <input ref={picker} type="file" accept=".csv,text/csv" onChange={pick} hidden aria-label="Planning Center attendee file" />
         </div>
       </div>
@@ -166,6 +167,7 @@ function Family({ S, h, change }) {
           </label>
           <div style={{ flex: '1 1 100%' }}>
             {h.other && <p className="sd-sm sd-soft" style={{ marginBottom: 8 }}>They wrote: “{h.other}”</p>}
+            {wroteMore(h) && <p className="sd-sm sd-soft" style={{ marginBottom: 8 }}>They typed other tools on the form. Their exact words are on their sign-up in Planning Center.</p>}
             {Object.keys(h.tools).filter((t) => h.tools[t]).map((t) => (
               <div key={t} className="sd-row" style={{ justifyContent: 'space-between', maxWidth: 360, paddingBlock: 4 }}>
                 <span>{TN[t] || t}</span>
