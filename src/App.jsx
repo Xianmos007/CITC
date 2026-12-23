@@ -21,6 +21,11 @@ const AdminPage = lazy(() =>
   import('./pages/admin/AdminPage.jsx').then((m) => ({ default: m.AdminPage }))
 );
 
+// So is the Serve Day planning app at /serve-day (private, not in the menu).
+const ServeDayPage = lazy(() =>
+  import('./pages/serve-day/ServeDayPage.jsx').then((m) => ({ default: m.ServeDayPage }))
+);
+
 // /volunteer and /volunteer/<id> are the same page (the id just opens the
 // modal), so they count as one place for scroll-to-top.
 const scrollKey = (pathname) => pathname.replace(/^\/volunteer\/.+$/, '/volunteer');
@@ -93,6 +98,7 @@ export default function App() {
       </Route>
       {/* The social media "link in bio" page: stands alone, no menu or footer. */}
       <Route path="/links" element={<LinksPage />} />
+      <Route path="/serve-day" element={<Suspense fallback={null}><ServeDayPage /></Suspense>} />
       <Route path="/admin" element={<Navigate to="/#admin" replace />} />
     </Routes>
   );

@@ -149,6 +149,7 @@ function Dashboard() {
               {label}
             </button>
           ))}
+          <a className="admin-tab" href="/serve-day" style={{ textDecoration: 'none' }}>Serve Day</a>
         </div>
         <button className="btn btn-ghost btn-sm" onClick={() => signOut()}>
           Sign out
