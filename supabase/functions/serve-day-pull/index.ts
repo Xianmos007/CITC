@@ -3,18 +3,21 @@
 //
 // Reads who signed up for Serve Day from Planning Center Registrations
 // and hands the list to the Serve Day app, which merges it into the plan.
-// Writes nothing, in Planning Center or here.
+// Saves nothing here, and changes nobody's details in Planning Center. The
+// one thing it asks of Planning Center is to refresh our own answer lists.
 //
 // Admins only: the caller's own login is checked with is_admin().
 //
-// Answers to sign-up questions (tools, shirt size, church) are not in
-// Planning Center's API. Those come from the CSV the app can load.
+// Answers to sign-up questions (tools, shirt size, church) come from
+// People lists, see answers.js. Without those lists this still brings
+// names, and the answers come from the CSV the app can load.
 //
 // Secrets (Supabase dashboard > Edge Functions > Secrets):
 //   PCO_APP_ID, PCO_SECRET: a Planning Center personal access token
 // =====================================================================
 // @ts-nocheck — Deno types not available in Node tooling
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { readAnswers } from './answers.js';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -43,21 +46,21 @@ Deno.serve(async (req) => {
       return json({ error: 'Planning Center isn’t connected yet. Loading the file still works.', code: 'not_connected' }, 409);
     }
 
-    const { data: event } = await supabase.from('sd_events').select('pco_signup_id')
+    const { data: event } = await supabase.from('sd_events').select('pco_signup_id, event_date')
       .order('event_date', { ascending: false }).limit(1).maybeSingle();
     if (!/^\d+$/.test(event?.pco_signup_id || '')) {
       return json({ error: 'Add the Planning Center sign-up number in Settings first.', code: 'no_signup' }, 409);
     }
 
-    const pco = async (path) => {
+    const pco = async (path, method = 'GET') => {
       for (let tries = 0; ; tries++) {
-        const res = await fetch(API + path, { headers: { Authorization: 'Basic ' + btoa(`${id}:${secret}`) } });
+        const res = await fetch(API + path, { method, headers: { Authorization: 'Basic ' + btoa(`${id}:${secret}`) } });
         if (res.status === 429 && tries < 3) {
           await new Promise((ok) => setTimeout(ok, Math.min(Number(res.headers.get('Retry-After')) || 5, 20) * 1000));
           continue;
         }
         if (!res.ok) throw Object.assign(new Error(`Planning Center answered ${res.status}`), { status: res.status });
-        return res.json();
+        return method === 'GET' ? res.json() : null;
       }
     };
 
@@ -72,6 +75,7 @@ Deno.serve(async (req) => {
           id: a.id,
           reg: a.relationships?.registration?.data?.id || '',
           person: pid || '',
+          created: a.attributes.created_at,
           first: who.first_name || who.name || '',
           last: who.last_name || '',
           gone: a.attributes.canceled === true || a.attributes.active === false,
@@ -102,7 +106,19 @@ Deno.serve(async (req) => {
       }));
     }
 
-    return json({ people: usable.map(({ person: _person, ...a }) => a), skipped: list.length - usable.length });
+    // Tools, sizes and churches. Names still arrive if this part fails.
+    let answers = { on: false, missing: [], of: () => null };
+    try {
+      answers = await readAnswers({ get: pco, run: (path) => pco(path, 'POST'), eventDate: event.event_date });
+    } catch (e) {
+      console.error('Answer lists failed', e.status || e.message);
+    }
+
+    return json({
+      people: usable.map(({ person, created, ...a }) => ({ ...a, answers: a.gone ? null : answers.of({ person, created }) })),
+      skipped: list.length - usable.length,
+      lists: { on: answers.on, missing: answers.missing },
+    });
   } catch (e) {
     console.error('serve-day-pull failed', e.status || e.message);
     if (e.status === 401) return json({ error: 'Planning Center didn’t accept the access token.', code: 'bad_token' }, 502);

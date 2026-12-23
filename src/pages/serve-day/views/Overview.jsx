@@ -1,5 +1,6 @@
 import { coming, families, gaps, homesOf, meals, need, pics, stopName, stopTime } from '../logic.js';
 import { daysUntil, longDay, plural } from '../format.js';
+import { usesLists } from '../planningCenter.js';
 import hero from '../../../assets/serve-day-hero.svg';
 
 export function Overview({ S }) {
@@ -90,7 +91,7 @@ function toDo(S, missing) {
   if (size) out.push(['#people', `Ask ${plural(size, 'person', 'people')} for a shirt size`]);
   const fam = families(S);
   const wait = fam.filter((h) => !h.answers).length;
-  if (wait) out.push(['#people', `Load the Planning Center file for ${plural(wait, 'new family', 'new families')}`]);
+  if (wait) out.push(['#people', `${usesLists(S) ? 'Pull tools and sizes' : 'Load the Planning Center file'} for ${plural(wait, 'new family', 'new families')}`]);
   const unsure = fam.filter((h) => Object.keys(h.tools).length && !h.confirmed).length;
   if (unsure) out.push(['#tools', `Confirm tools with ${plural(unsure, 'family', 'families')}`]);
   return out;

@@ -50,7 +50,8 @@ export function PlanApp({ backend, onSignOut }) {
       let did;
       change('', (s) => { did = mergePull(s, got.people); }, { undo: !quiet });
       setPcNote('');
-      const bits = [did.people && `${plural(did.people, 'new person', 'new people')} added to the pool`, did.gone && `${did.gone} cancelled`].filter(Boolean);
+      const bits = [did.people && `${plural(did.people, 'new person', 'new people')} added to the pool`, did.gone && `${did.gone} cancelled`, did.families && `answers in for ${plural(did.families, 'family', 'families')}`].filter(Boolean);
+      if (got.lists?.missing.length) setPcNote(`Planning Center is missing ${plural(got.lists.missing.length, 'answer list', 'answer lists')}: ${got.lists.missing.join(', ')}.`);
       if (bits.length || !quiet) say(bits.join(', ') || 'No new sign-ups', Boolean(bits.length) && !quiet);
     } catch (e) {
       if (e.code === 'not_connected') setPcNote(e.message);
