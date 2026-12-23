@@ -6,10 +6,9 @@ Claude Code: add an entry at the end of every phase or manual change.
 
 ---
 
-## 2026-12-22 — Serve Day planning app at /serve-day (built, not live yet)
+## 2026-12-23 — Serve Day planning app at /serve-day
 
-On the branch `claude/project-thread-r4m7k0`. Nothing below has been
-applied to the live site or database; that waits for Cristian's yes.
+Built Dec 22, put live Dec 23 on Cristian's yes.
 
 ### Code
 - New private app at `/serve-day` (not in the menu, `noindex`, its own
@@ -31,17 +30,20 @@ applied to the live site or database; that waits for Cristian's yes.
 - New packages, agreed Dec 22: `jspdf`, `jspdf-autotable` (loaded only when
   someone makes a PDF).
 
-### Database (written, not applied)
+### Database (applied Dec 23)
 - `0019_serve_day.sql`: `sd_events`, `sd_teams`, `sd_households`,
   `sd_people`, `sd_homes`, `sd_photos`, `sd_loans`, `sd_asks`,
   `sd_leader_codes`, `sd_leader_sessions`. Admins only through `is_admin()`;
   the public role has no access. Private storage bucket `serve-day`.
   `sd_leader_login` can only be called by the service role.
+- Security advisors after: one new info note, `sd_leader_sessions` has row
+  level security on and no policies. That is intended: only the edge
+  function (service role) may touch leader sessions.
 
-### Services (to do at go-live)
-- Deploy edge functions `serve-day-leader` and `serve-day-pull`, both with
+### Services
+- Deployed edge functions `serve-day-leader` and `serve-day-pull`, both with
   JWT checking off (each does its own check).
-- Secrets `PCO_APP_ID` and `PCO_SECRET` (a Planning Center access token),
+- Still to do: secrets `PCO_APP_ID` and `PCO_SECRET` (a Planning Center access token),
   entered by Cristian. Until then the CSV works on its own.
 - 30 days after Serve Day: Settings > Erase neighbors' details.
 
