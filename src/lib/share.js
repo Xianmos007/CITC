@@ -10,6 +10,9 @@ import { formatWhen, durationHours } from './format.js';
 
 const TZ = 'America/New_York';
 
+// "Church in the City Serve Day" already says whose it is.
+const withWho = (o) => o.partner && !o.title?.includes(o.partner);
+
 export const oppLink = (id) => `${siteUrl}/volunteer/${id}`;
 
 /** "Serve with us — Yard cleanup with NBC, SAT · NOV 14 at 8:00 AM. 3 spots left: <link>" */
@@ -17,7 +20,7 @@ export function textMessage(o) {
   const { date, time } = formatWhen(o);
   const left = Math.max((Number(o.total) || 0) - (Number(o.filled) || 0), 0);
   let msg = `Serve with us: ${o.title}`;
-  if (o.partner) msg += ` with ${o.partner}`;
+  if (withWho(o)) msg += ` with ${o.partner}`;
   if (date) msg += `, ${date}`;
   if (time) msg += ` at ${time}`;
   msg += '. ';
@@ -73,7 +76,7 @@ const nextDay = (iso) => {
 };
 
 const details = (o) =>
-  `${o.partner ? `With ${o.partner}. ` : ''}Details and signups: ${oppLink(o.id)}`;
+  `${withWho(o) ? `With ${o.partner}. ` : ''}Details and signups: ${oppLink(o.id)}`;
 
 /** Google Calendar "add event" link. Times are Titusville-local via ctz. */
 export function googleCalendarUrl(o) {

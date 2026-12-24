@@ -6,6 +6,43 @@ Claude Code: add an entry at the end of every phase or manual change.
 
 ---
 
+## 2026-12-23 — Ways to help is a stack of cards
+
+Built from the mock-up Cristian approved ("Build it"). The old list looked
+too much like a footer.
+
+### Code
+- `src/components/OppDeck.jsx` and `src/styles/deck.css` (new): the listings
+  on Ways to help are a loose stack turned sideways by swiping, dragging,
+  the names on top, Previous/Next or the arrow keys. With reduced motion the
+  cards change without sliding. Home keeps its plain list.
+- On a phone the page's three photos now come after the cards.
+- Admin: Partners has "Card color on Ways to help"; an opportunity has a
+  short line and a photo for the card, and the preview shows the card.
+- Shared texts and calendar entries no longer say "Church in the City Serve
+  Day with Church in the City".
+- `public/photos/serve-day-crew.jpg` (new): the photo on the Serve Day card,
+  three adults, from Cristian's Drive.
+
+### Database
+- Migration `0020_ways_deck.sql`: `partners.card_color`,
+  `opportunities.card_text`, `opportunities.card_image_url`, and a Church in
+  the City row in `partners`, hidden from the Partners page.
+- Colors: Church in the City gold, North Brevard Charities river blue,
+  Better Together green, Hope for North Brevard black, Royal Oak clay. The
+  churches have none yet, which shows as cream.
+- Serve Day (`743bdcb9-241d-41f9-bed9-01d604e1f13a`): organization changed
+  from North Brevard Charities (`7038032c-9186-4add-adb6-aefacdc300ca`) to
+  Church in the City, plus a card line and photo. Thrift store shifts: a card
+  line. The full descriptions didn't change.
+- The training listing's own picture shows a child, so it is not on its card.
+- Security advisors: nothing new.
+
+**To go back:** revert this pull request's merge, then set Serve Day's
+`partner_id` back to the North Brevard Charities id above.
+
+---
+
 ## 2026-12-23 — Public copies of the hidden photo deleted
 
 Cristian said yes to deleting both leftover public copies.
