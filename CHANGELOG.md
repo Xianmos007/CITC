@@ -17,6 +17,8 @@ too much like a footer.
   the names on top, Previous/Next or the arrow keys. With reduced motion the
   cards change without sliding. Home keeps its plain list.
 - On a phone the page's three photos now come after the cards.
+- Follow-up the same night: on a computer the edge of the stack cut off
+  "Volunteer training"; names there now show whole.
 - Admin: Partners has "Card color on Ways to help"; an opportunity has a
   short line and a photo for the card, and the preview shows the card.
 - Shared texts and calendar entries no longer say "Church in the City Serve
