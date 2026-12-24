@@ -1,41 +1,41 @@
 // ============================================================
 // PHOTOS ON THE INNER PAGES
-// Copies of Saturdays gallery photos, bundled with the site.
-// Each page header shows three, overlapping. `pos` is the focal
-// point if a photo is cropped (x% y%).
+// Bundled with the site. Each page header shows three, overlapping.
+// `pos` is the focal point if a photo is cropped (x% y%). Each photo
+// is used on one page only.
 // ============================================================
-import teamPraying from '../assets/saturdays/team-praying.jpg';
-import smilingVolunteer from '../assets/saturdays/smiling-volunteer.jpg';
-import mailboxVolunteer from '../assets/saturdays/mailbox-volunteer.jpg';
-import loadingTrailer from '../assets/saturdays/loading-trailer.jpg';
-import pruning from '../assets/saturdays/pruning.jpg';
-import gatheringLeaves from '../assets/saturdays/gathering-leaves.jpg';
-import raking from '../assets/saturdays/raking.jpg';
-import youngVolunteer from '../assets/saturdays/young-volunteer.jpg';
-import clearingBrush from '../assets/saturdays/clearing-brush.jpg';
-import hero1600 from '../assets/hero/hero-1600.webp';
+import beforeWork from '../assets/photos/before-work.jpg';
+import carryingChainsaw from '../assets/photos/carrying-chainsaw.jpg';
+import cuttingBrush from '../assets/photos/cutting-brush.jpg';
+import washingHouse from '../assets/photos/washing-house.jpg';
+import closetDoor from '../assets/photos/closet-door.jpg';
+import patchingWall from '../assets/photos/patching-wall.jpg';
+import baggingLeaves from '../assets/photos/bagging-leaves.jpg';
+import pullingWeeds from '../assets/photos/pulling-weeds.jpg';
+import gardenBed from '../assets/photos/garden-bed.jpg';
+import coilingHose from '../assets/photos/coiling-hose.jpg';
 
 export const pagePhotos = {
   who: [
-    { src: teamPraying, alt: 'Volunteers from several churches standing in a circle, praying before a Saturday of serving.', pos: '50% 60%' },
-    { src: smilingVolunteer, alt: 'A volunteer in a Church in the City shirt smiling on a work day.', pos: '42% 35%' },
-    { src: mailboxVolunteer, alt: 'A volunteer in work gloves taking a break by a row of mailboxes.', pos: '45% 40%' },
+    { src: beforeWork, alt: 'Volunteers standing together indoors before the work starts', pos: '60% 40%' },
+    { src: carryingChainsaw, alt: 'A volunteer carrying a chainsaw across a yard', pos: '16% 45%' },
+    { src: cuttingBrush, alt: 'A volunteer cutting brush with loppers', pos: '35% 60%' },
   ],
   partners: [
-    { src: loadingTrailer, alt: 'Volunteers loading yard tools onto a trailer outside a home.', pos: '50% 55%' },
-    { src: pruning, alt: 'A volunteer pruning bougainvillea beside a house.', pos: '48% 45%' },
-    { src: gatheringLeaves, alt: 'A volunteer gathering a pile of leaves and branches.', pos: '24% 50%' },
+    { src: closetDoor, alt: 'A volunteer fitting a closet door', pos: '55% 40%' },
+    { src: patchingWall, alt: 'A volunteer patching a wall', pos: '35% 40%' },
+    { src: baggingLeaves, alt: 'Two volunteers bagging leaves beside a yellow house', pos: '52% 60%' },
   ],
   volunteer: [
-    { src: raking, alt: 'A volunteer raking a yard.', pos: '62% 40%' },
-    { src: youngVolunteer, alt: 'A young volunteer holding a rake taller than he is.', pos: '72% 50%' },
-    { src: clearingBrush, alt: 'A volunteer clearing overgrown brush along a white fence.', pos: '45% 50%' },
+    { src: pullingWeeds, alt: 'Volunteers pulling weeds and raking behind a house', pos: '50% 50%' },
+    { src: gardenBed, alt: 'Volunteers pulling weeds in an overgrown garden bed', pos: '50% 50%' },
+    { src: coilingHose, alt: 'A volunteer coiling a hose in a front yard', pos: '60% 50%' },
   ],
 };
 
 // The wide photo partway down "Who we are".
 export const whoBand = {
-  src: hero1600,
-  alt: 'A smiling boy in a Church in the City T-shirt and work gloves holds a rake while clearing brush in an overgrown lot.',
-  caption: 'A Saturday on the north side of Titusville.',
+  src: washingHouse,
+  alt: 'A volunteer pressure-washing the side of a house',
+  caption: 'Serve Day, January 24, 2026',
 };

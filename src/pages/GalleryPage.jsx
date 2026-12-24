@@ -1,143 +1,106 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
 import { Seo } from '../components/Seo.jsx';
-import { galleryPage, photos as staticPhotos, galleryCategories } from '../data/gallery.js';
-import { submitPhotoHref } from '../lib/mailto.js';
+import { CantLoad, TeamEmail } from '../components/TeamEmail.jsx';
+import { galleryPage, photoAlts } from '../data/gallery.js';
 import { useDialog } from '../hooks/useDialog.js';
 
-// "Saturday, Nov 8 · Titusville" — skip whichever half is missing.
-const whenWhere = (p) => [p.when, p.place].filter(Boolean).join(' · ');
+// 'JAN 24, 2026' or 'March 31, 2025' -> a date, or null for other labels.
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+function parseLabel(label = '') {
+  const m = /^\s*([a-z]{3})[a-z]*\.?\s+(\d{1,2}),?\s+(\d{4})\s*$/i.exec(label);
+  const month = m ? MONTHS.indexOf(m[1].toLowerCase()) : -1;
+  return month < 0 ? null : new Date(Date.UTC(+m[3], month, +m[2]));
+}
+const inWords = (d, opts) => d.toLocaleDateString('en-US', { timeZone: 'UTC', ...opts });
+const dayOf = (p) => {
+  const d = parseLabel(p.when);
+  return d ? inWords(d, { year: 'numeric', month: 'long', day: 'numeric' }) : p.when;
+};
+const monthOf = (p) => {
+  const d = parseLabel(p.when);
+  return d ? inWords(d, { year: 'numeric', month: 'long' }) : '';
+};
 
-export function GalleryPage({ photos: dbPhotos, categories: dbCategories }) {
-  const [filter, setFilter] = useState('all');
+const describe = (p) => p.caption || photoAlts[p.image.split('/').pop()] || `Photo from ${dayOf(p) || 'a work day'}`;
+
+export function GalleryPage({ photos: all = [], loading = false, offline = false }) {
+  const [month, setMonth] = useState('');
   const [active, setActive] = useState(null);
 
-  // Use DB photos when present; fall back to the bundled set otherwise so
-  // the page is never blank (e.g. before any photos are uploaded, or if
-  // the DB is unreachable).
-  const photos = dbPhotos && dbPhotos.length ? dbPhotos : staticPhotos;
-  const categoryList =
-    dbCategories && dbCategories.length
-      ? [{ key: 'all', label: 'All' }, ...dbCategories]
-      : galleryCategories;
-
-  const counts = Object.fromEntries(
-    categoryList.map((c) => [
-      c.key,
-      c.key === 'all' ? photos.length : photos.filter((p) => p.cat === c.key).length,
-    ])
+  const photos = all.filter((p) => p.image);
+  const months = [...new Set(photos.map(monthOf).filter(Boolean))].sort(
+    (a, b) => new Date(`1 ${b} UTC`) - new Date(`1 ${a} UTC`)
   );
-  const filtered = filter === 'all' ? photos : photos.filter((p) => p.cat === filter);
-  const categoryLabel = (key) => categoryList.find((c) => c.key === key)?.label || '';
-  // Caption first; otherwise describe the frame by category and date.
-  // Never the site name — that tells a screen reader nothing.
-  const altFor = (p) => p.caption || [categoryLabel(p.cat), p.when].filter(Boolean).join(' · ');
+  const shown = month ? photos.filter((p) => monthOf(p) === month) : photos;
 
   useEffect(() => {
+    if (!active) return undefined;
+    document.body.style.overflow = 'hidden';
     const onKey = (e) => { if (e.key === 'Escape') setActive(null); };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
-
-  useEffect(() => {
-    document.body.style.overflow = active ? 'hidden' : '';
-    return () => { document.body.style.overflow = ''; };
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKey);
+    };
   }, [active]);
 
-  const { hero, cta } = galleryPage;
+  const { hero, submitLine } = galleryPage;
 
   return (
     <div className="page">
       <Seo path="/gallery" />
       <section className="page-hero">
-        <div className="container">
-          <span className="label">{hero.label}</span>
-          <h1>{hero.headingLine1} <em>{hero.headingEm}</em></h1>
+        <div className="wrap">
+          <h1>{hero.heading}</h1>
           <p className="sub">{hero.sub}</p>
         </div>
       </section>
 
-      <section className="section">
-        <div className="container">
-          <div className="gallery-index">
-            <div className="gi-row">
-              <span className="eyebrow">Browse by</span>
-              <span className="gi-count">{filtered.length} of {photos.length} photos</span>
-            </div>
-            <div className="chips">
-              {categoryList.filter((c) => c.key === 'all' || counts[c.key] > 0).map((c) => (
-                <button
-                  key={c.key}
-                  className={`chip ${filter === c.key ? 'active' : ''}`}
-                  onClick={() => setFilter(c.key)}
-                >
-                  {c.label} <span className="count">{counts[c.key]}</span>
+      <section className="sec sec-tight">
+        <div className="wrap">
+          {loading && <p>Loading…</p>}
+          {offline && <CantLoad />}
+          {months.length > 1 && (
+            <div className="months" role="group" aria-label="Show photos from">
+              {['', ...months].map((m) => (
+                <button key={m} type="button" aria-pressed={month === m} onClick={() => setMonth(m)}>
+                  {m || 'All'}
                 </button>
               ))}
             </div>
-          </div>
+          )}
 
           <div className="mosaic">
-            {filtered.map((p) => (
+            {shown.map((p) => (
               <figure key={p.id} className={`tile tile-${p.shape} has-card-link`}>
                 <div className="tile-photo">
-                  {p.image ? (
-                    <img src={p.image} alt={altFor(p)} loading="lazy" />
-                  ) : (
-                    <>
-                      <span className="ph-tag">PHOTO · {String(p.id).slice(0, 2).toUpperCase()}</span>
-                      <span className="ph-mark" aria-hidden="true"></span>
-                    </>
-                  )}
+                  <img src={p.image} alt={describe(p)} loading="lazy" />
                 </div>
                 <figcaption>
-                  <span className="cap-when">{whenWhere(p)}</span>
-                  <span className="cap-text">{p.caption}</span>
+                  <span className="cap-when">{[dayOf(p), p.place].filter(Boolean).join('. ')}</span>
+                  {p.caption && <span className="cap-text">{p.caption}</span>}
                 </figcaption>
                 <button
                   type="button"
                   className="card-link"
-                  aria-label={`Open photo: ${altFor(p)}`}
+                  aria-label={`Open photo: ${describe(p)}`}
                   onClick={() => setActive(p)}
                 />
               </figure>
             ))}
           </div>
 
-          {filtered.length === 0 && (
-            <div className="empty-state">
-              <h4>Nothing in the archive yet.</h4>
-              <p>We haven&rsquo;t filed anything under this one. Try another.</p>
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* Submit a photo */}
-      <section className="cta-band">
-        <div className="container">
-          <div className="grid">
-            <div>
-              <h3>{cta.headingLine1} <em>{cta.headingEm}</em></h3>
-              <p>{cta.body}</p>
-            </div>
-            <div className="actions">
-              <a className="btn btn-primary" href={submitPhotoHref}>Submit a frame <span className="arrow">→</span></a>
-              <Link className="btn btn-ghost" to="/volunteer">Be there next Saturday</Link>
-            </div>
-          </div>
+          <p className="after-list">{submitLine} <TeamEmail subject="Serve Day photos" /></p>
         </div>
       </section>
 
       {active && (
         <Lightbox
           photo={active}
-          label={categoryLabel(active.cat)}
-          alt={altFor(active)}
           onClose={() => setActive(null)}
           onStep={(delta) => {
-            const i = filtered.findIndex((x) => x.id === active.id);
-            setActive(filtered[(i + delta + filtered.length) % filtered.length]);
+            const i = shown.findIndex((x) => x.id === active.id);
+            setActive(shown[(i + delta + shown.length) % shown.length]);
           }}
         />
       )}
@@ -147,39 +110,40 @@ export function GalleryPage({ photos: dbPhotos, categories: dbCategories }) {
 
 // Mounted only while a photo is open, so useDialog can move focus in on
 // open and hand it back to the tile that opened it on close.
-function Lightbox({ photo, label, alt, onClose, onStep }) {
+function Lightbox({ photo, onClose, onStep }) {
   const dialogRef = useDialog();
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'ArrowLeft') onStep(-1);
+      if (e.key === 'ArrowRight') onStep(1);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onStep]);
+
   return (
     <div className="modal-scrim" onClick={onClose}>
       <div
         className="modal lightbox"
         role="dialog"
         aria-modal="true"
-        aria-labelledby="lightbox-title"
+        aria-label={describe(photo)}
         tabIndex={-1}
         ref={dialogRef}
         onClick={(e) => e.stopPropagation()}
       >
-        <button className="modal-close" onClick={onClose} aria-label="Close">✕</button>
         <div className="lb-photo">
-          {photo.image ? (
-            <img src={photo.image} alt={alt} />
-          ) : (
-            <>
-              <span className="ph-tag big">PHOTO · {String(photo.id).slice(0, 2).toUpperCase()}</span>
-              <span className="ph-mark" aria-hidden="true"></span>
-            </>
-          )}
+          <img src={photo.image} alt={describe(photo)} />
         </div>
         <div className="lb-foot">
           <div>
-            {label && <span className="eyebrow">{label}</span>}
-            <h3 id="lightbox-title">{photo.caption || alt}</h3>
-            {whenWhere(photo) && <div className="lb-meta">{whenWhere(photo)}</div>}
+            {photo.caption && <p>{photo.caption}</p>}
+            <p className="lb-meta">{[dayOf(photo), photo.place].filter(Boolean).join('. ')}</p>
           </div>
           <div className="lb-nav">
-            <button onClick={() => onStep(-1)}>← Prev</button>
-            <button onClick={() => onStep(1)}>Next →</button>
+            <button type="button" className="tl" onClick={() => onStep(-1)}>Previous</button>
+            <button type="button" className="tl" onClick={() => onStep(1)}>Next</button>
+            <button type="button" className="tl" onClick={onClose}>Close</button>
           </div>
         </div>
       </div>

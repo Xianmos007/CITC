@@ -22,10 +22,7 @@ export const heardFromOptions = [
 export const helpCopy = {
   en: {
     switchLabel: 'En español',
-    label: 'Yard help · Titusville',
-    titleStart: 'Need a hand with your',
-    titleGold: 'yard',
-    titleEnd: '?',
+    title: 'Need a hand with your yard?',
     sub:
       'Volunteers from churches across Titusville come out together, usually on a Saturday, to mow, trim and haul for neighbors who could use a hand.',
     noteHeading: 'Before you sign up',
@@ -69,10 +66,7 @@ export const helpCopy = {
   },
   es: {
     switchLabel: 'In English',
-    label: 'Ayuda con el patio · Titusville',
-    titleStart: '¿Necesita una mano con su',
-    titleGold: 'patio',
-    titleEnd: '?',
+    title: '¿Necesita una mano con su patio?',
     sub:
       'Voluntarios de iglesias de Titusville salen juntos, casi siempre un sábado, a cortar, podar y limpiar para vecinos que necesitan una mano.',
     noteHeading: 'Antes de anotarse',

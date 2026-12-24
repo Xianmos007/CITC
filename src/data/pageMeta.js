@@ -9,8 +9,7 @@ export const siteUrl = 'https://thechurchinthecity.org';
 export const defaultImage = `${siteUrl}/og-default.jpg?v=2`;
 export const siteName = 'Church in the City';
 
-const defaultDescription =
-  'A collaborative initiative of churches working together to love and serve our city.';
+const defaultDescription = 'Churches in Titusville, Florida, that serve their neighbors together.';
 
 export const pageMeta = {
   '/': {
@@ -20,29 +19,27 @@ export const pageMeta = {
   '/who': {
     title: 'Who we are · Church in the City',
     description:
-      'A network of local churches in Titusville, Florida, seeking the welfare of the city together.',
+      'Church in the City started in 2024 with two small churches in Titusville, Trinity and Crosswalk.',
   },
   '/partners': {
     title: 'Partners · Church in the City',
-    description:
-      'The Titusville ministries we serve alongside: food pantries, family services, and youth programs.',
+    description: 'The ministries we send volunteers to in Titusville, and the churches they come from.',
   },
   '/volunteer': {
-    title: 'Find a need · Church in the City',
-    description:
-      'Small, specific ways to serve in Titusville this week. Pick one, sign up, and show up Saturday.',
+    title: 'Ways to help · Church in the City',
+    description: 'Serve Day and other ways to volunteer in Titusville. Pick one and put your name down.',
   },
   '/gallery': {
-    title: 'The Saturdays · Church in the City',
-    description: 'Photos from Saturdays serving across Titusville with our partner ministries.',
+    title: 'Photos · Church in the City',
+    description: 'Photos from our Serve Days and work days around Titusville.',
   },
   '/links': {
     title: 'Church in the City · Titusville, FL',
-    description: 'Learn what Church in the City is, or find a way to serve in Titusville this week.',
+    description: defaultDescription,
   },
   '/blog': {
-    title: 'Field notes · Church in the City',
-    description: 'Stories, reflections, and updates from churches working together across our city.',
+    title: 'Blog · Church in the City',
+    description: 'Posts from Church in the City in Titusville, Florida.',
   },
   '/help': {
     title: 'Yard help · Church in the City',

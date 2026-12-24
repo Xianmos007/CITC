@@ -5,10 +5,9 @@
 // ============================================================
 
 export const homeSections = {
-  howItWorks: true,
-  saturdays: true,
-  featuredPartners: true,
-  currentOpportunities: true,
+  serveDay: true,
+  otherWays: true,
+  photoRow: true,
   yardHelp: true,
-  vision: true,
+  partners: true,
 };

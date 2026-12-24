@@ -5,7 +5,8 @@ import {
   loadSavedVolunteer,
   clearSavedVolunteer,
 } from '../../lib/signups.js';
-import { formatWhen } from '../../lib/format.js';
+import { shortTitle, whenLine, whenParts } from '../../lib/format.js';
+import { signupOwner } from '../../lib/content.js';
 import { canAddToCalendar, googleCalendarUrl, downloadIcs } from '../../lib/share.js';
 import { isSupabaseReady } from '../../lib/supabase.js';
 import { useDialog } from '../../hooks/useDialog.js';
@@ -14,7 +15,7 @@ import { useDialog } from '../../hooks/useDialog.js';
 // OppModal
 //
 // Three states:
-//   'idle'    — viewing the opportunity, "I'll be there" not clicked
+//   'idle'    — viewing the opportunity, "Sign up" not clicked
 //   'form'    — signup form is showing
 //   'done'    — signup confirmed
 //   'error'   — something went wrong
@@ -28,7 +29,7 @@ export function OppModal({ oppId, opportunities = [], loading = false, close }) 
 
   // Live count of how many people have signed up for this opportunity.
   // We fetch this when the modal opens so the "filled" bar is real,
-  // not the hardcoded number from opportunities.js.
+  // not the one loaded with the page.
   const [liveFilled, setLiveFilled] = useState(null);
 
   // Form state, pre-filled from this device's last signup (if any).
@@ -84,19 +85,18 @@ export function OppModal({ oppId, opportunities = [], loading = false, close }) 
             ✕
           </button>
           <div className="modal-head">
-            <h2 id="opp-modal-title">This need isn&rsquo;t open anymore.</h2>
+            <h2 id="opp-modal-title">This isn&rsquo;t open anymore.</h2>
           </div>
           <div className="modal-body">
             <p className="lede">
-              It may have already happened, or the ministry took it down. There
-              are other ways to show up this week.
+              It may have already happened, or the ministry took it down.
             </p>
           </div>
           <div className="modal-foot">
             <span className="spots"></span>
             <div className="modal-actions">
               <button className="btn btn-primary" onClick={close}>
-                See open needs <span className="arrow">→</span>
+                See ways to help
               </button>
             </div>
           </div>
@@ -105,7 +105,7 @@ export function OppModal({ oppId, opportunities = [], loading = false, close }) 
     );
   }
 
-  // Use the live count if we have it, otherwise the static fallback
+  // Use the live count if we have it, otherwise the one loaded with the page
   const filled = liveFilled !== null ? liveFilled : o.filled;
   const external = o.signupUrl;
   const full = !external && filled >= o.total;
@@ -160,7 +160,7 @@ export function OppModal({ oppId, opportunities = [], loading = false, close }) 
           ✕
         </button>
 
-        <OppModalHead o={o} full={full} titleId="opp-modal-title" />
+        <OppModalHead o={o} titleId="opp-modal-title" />
 
         <div className="modal-body">
           {/* DONE STATE */}
@@ -177,10 +177,9 @@ export function OppModal({ oppId, opportunities = [], loading = false, close }) 
                   </>
                 ) : (
                   <>
-                    <h4>You&rsquo;re in.</h4>
+                    <h4>You&rsquo;re signed up.</h4>
                     <p>
-                      We just sent a confirmation to <strong>{email}</strong> with the
-                      details. Bring what&rsquo;s on the list. Bring a friend if you can.
+                      We sent a confirmation to <strong>{email}</strong> with the details.
                     </p>
                   </>
                 )}
@@ -218,7 +217,7 @@ export function OppModal({ oppId, opportunities = [], loading = false, close }) 
           {state === 'error' && (
             <>
               <div className="success-banner error" style={{ marginBottom: 24 }}>
-                <h4>Hm — something went wrong.</h4>
+                <h4>Something went wrong.</h4>
                 <p>{errorMessage}</p>
               </div>
             </>
@@ -230,7 +229,7 @@ export function OppModal({ oppId, opportunities = [], loading = false, close }) 
               <p className="lede" style={{ marginBottom: 20 }}>
                 {full
                   ? 'This one is full. Join the waitlist and we\u2019ll email you if a spot opens.'
-                  : 'Tell us how to reach you. We\u2019ll send a confirmation and the meetup details.'}
+                  : 'Tell us how to reach you. We\u2019ll email you a confirmation.'}
               </p>
 
               <div className="field">
@@ -283,7 +282,7 @@ export function OppModal({ oppId, opportunities = [], loading = false, close }) 
                     type="text"
                     value={church}
                     onChange={(e) => setChurch(e.target.value)}
-                    placeholder="Cypress Community"
+                    placeholder="Trinity Community Church"
                   />
                 </div>
               </div>
@@ -302,11 +301,10 @@ export function OppModal({ oppId, opportunities = [], loading = false, close }) 
 
         <div className="modal-foot">
           {external ? (
-            <span className="spots">Sign-up is through {o.partner || 'the partner'}</span>
+            <span className="spots">Sign-up is on {signupOwner(o)}’s page.</span>
           ) : (
             <span className="spots">
-              <strong>{filled}</strong> of {o.total}{' '}
-              {full ? 'spots filled · waitlist open' : 'signed up'}
+              {full ? 'All spots are filled. You can join the waitlist.' : `${o.total - filled} of ${o.total} spots are open.`}
             </span>
           )}
           <div className="modal-actions">
@@ -332,7 +330,7 @@ export function OppModal({ oppId, opportunities = [], loading = false, close }) 
                     setErrorMessage('');
                   }}
                 >
-                  Try again <span className="arrow">→</span>
+                  Try again
                 </button>
               </>
             )}
@@ -358,8 +356,7 @@ export function OppModal({ oppId, opportunities = [], loading = false, close }) 
                     ? 'Saving\u2026'
                     : full
                     ? 'Join waitlist'
-                    : 'Confirm signup'}{' '}
-                  <span className="arrow">→</span>
+                    : 'Sign up'}
                 </button>
               </>
             )}
@@ -368,7 +365,7 @@ export function OppModal({ oppId, opportunities = [], loading = false, close }) 
             {state === 'idle' && (
               <>
                 <button className="btn btn-ghost" onClick={close}>
-                  Not this one
+                  Close
                 </button>
                 {external ? (
                   <a
@@ -377,15 +374,14 @@ export function OppModal({ oppId, opportunities = [], loading = false, close }) 
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    Sign up on their site <span className="arrow">→</span>
+                    Sign up on their site
                   </a>
                 ) : (
                   <button
                     className="btn btn-primary"
                     onClick={() => setState('form')}
                   >
-                    {full ? 'Join waitlist' : 'I\u2019ll be there'}{' '}
-                    <span className="arrow">→</span>
+                    {full ? 'Join waitlist' : 'Sign up'}
                   </button>
                 )}
               </>
@@ -401,24 +397,16 @@ export function OppModal({ oppId, opportunities = [], loading = false, close }) 
 // Pieces shared with the admin editor's live preview.
 // ---------------------------------------------------------------------
 
-/** Partner eyebrow, title and the date / time / place line. */
-export function OppModalHead({ o, full = false, titleId }) {
-  const when = formatWhen(o);
+/** Title, when and where, and whose it is. */
+export function OppModalHead({ o, titleId }) {
+  const { date, time } = whenParts(o);
+  const place = !o.isVirtual && (o.location || o.partnerLocation);
   return (
     <div className="modal-head">
-      {o.partner && (
-        <span className="eyebrow" style={full ? { color: 'var(--ok-text)' } : undefined}>
-          {o.partner}
-        </span>
-      )}
-      <h2 id={titleId}>{o.title}</h2>
-      <div className="meta-row">
-        {[when.date, when.time, o.dur, when.place, o.type]
-          .filter(Boolean)
-          .map((item, i) => (
-            <span key={i}>{item}</span>
-          ))}
-      </div>
+      <h2 id={titleId}>{shortTitle(o)}</h2>
+      <p className="modal-when">{o.isVirtual ? whenLine(o) : [date, time].filter(Boolean).join(', ')}</p>
+      {place && <p>{place}</p>}
+      {o.partner && <p>With {o.partner}</p>}
     </div>
   );
 }
@@ -455,10 +443,8 @@ export function OppDetailsBody({ o }) {
       )}
       {notes && (
         <>
-          <h4>A note from the coordinator</h4>
-          <p className="modal-note">
-            "{notes}"
-          </p>
+          <h4>Good to know</h4>
+          <p>{notes}</p>
         </>
       )}
     </>

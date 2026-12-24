@@ -81,24 +81,21 @@ export function HelpPage() {
 
   return (
     <div className="page help-page" lang={lang}>
-      <Seo path="/help" />
+      <Seo path="/help" title={lang === 'es' ? 'Ayuda con el patio · Church in the City' : undefined} />
       <section className="page-hero">
-        <div className="container">
-          <div className="help-lang">
-            <button type="button" className="text-link" onClick={switchLang} lang={lang === 'es' ? 'en' : 'es'}>
+        <div className="wrap">
+          <p className="help-lang">
+            <button type="button" className="tl" onClick={switchLang} lang={lang === 'es' ? 'en' : 'es'}>
               {t.switchLabel}
             </button>
-          </div>
-          <span className="label">{t.label}</span>
-          <h1>
-            {t.titleStart} <em>{t.titleGold}</em>{t.titleEnd}
-          </h1>
+          </p>
+          <h1>{t.title}</h1>
           <p className="sub">{t.sub}</p>
         </div>
       </section>
 
-      <section className="section help-body">
-        <div className="container help-grid">
+      <section className="sec sec-tight">
+        <div className="wrap help-grid">
           <div className="help-note">
             <h2>{t.noteHeading}</h2>
             <p>{t.note}</p>
@@ -108,11 +105,8 @@ export function HelpPage() {
             <ol className="help-steps">
               {t.steps.map((s, i) => (
                 <li key={i}>
-                  <span className="help-step-num">{i + 1}</span>
-                  <div>
-                    <strong>{s.title}</strong>
-                    <p>{s.body}</p>
-                  </div>
+                  <strong>{s.title}</strong>
+                  <p>{s.body}</p>
                 </li>
               ))}
             </ol>
@@ -212,7 +206,6 @@ export function HelpPage() {
                 <div>
                   <button type="submit" className="btn btn-primary" disabled={state === 'sending'}>
                     {state === 'sending' ? t.sending : t.submit}
-                    {state !== 'sending' && <span className="arrow">→</span>}
                   </button>
                 </div>
               </form>

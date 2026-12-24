@@ -1,47 +1,28 @@
 import { Link } from 'react-router-dom';
-import { formatWhen } from '../lib/format.js';
+import { shortTitle, whenLine } from '../lib/format.js';
 
-// One opportunity card, as shown on the volunteer page. Also rendered by
-// the admin editor's live preview (`preview` = no link, not clickable).
+// One way to help, as a row in the list on Home and on Ways to help. Also
+// rendered by the admin editor's live preview (`preview` = not clickable).
 export function OppCard({ o, preview = false }) {
-  const filled = Number(o.filled) || 0;
-  const total = Number(o.total) || 1;
-  const isFull = !o.signupUrl && filled >= total;
-  const isFeatured = Boolean(o.is_featured ?? o.isFeatured);
-  const { date, time, place } = formatWhen(o);
-  const when = [date, time, o.dur, place].filter(Boolean).join(' · ');
-
+  const full = !o.signupUrl && (Number(o.filled) || 0) >= (Number(o.total) || 1);
+  const label = full ? 'Join the waitlist' : 'Sign up';
+  const title = shortTitle(o);
   return (
-    <article className={`opp-card ${preview ? '' : 'has-card-link'} ${isFeatured ? 'featured' : ''}`}>
-      {isFeatured && <span className="opp-card-badge">Featured</span>}
-      <div className="opp-card-when">{when}</div>
-      <h3>
+    <div className="way">
+      <h3>{title}</h3>
+      <div>
+        {o.desc && <p>{o.desc}</p>}
+        <p className="way-when">{whenLine(o)}{full && ' All spots are filled.'}</p>
+      </div>
+      <div>
         {preview ? (
-          o.title
+          <span className="tl">{label}</span>
         ) : (
-          <Link className="card-link" to={`/volunteer/${o.id}`} state={{ fromSite: true }}>
-            {o.title}
+          <Link className="tl" to={`/volunteer/${o.id}`} state={{ fromSite: true }} aria-label={`${label}: ${title}`}>
+            {label}
           </Link>
         )}
-      </h3>
-      <span className="opp-card-partner">{o.partner}</span>
-      {o.desc && <p>{o.desc}</p>}
-      {o.signupUrl ? (
-        <div className="opp-external">Sign-up is through {o.partner || 'the partner'}</div>
-      ) : (
-      <div className={`progress ${isFull ? 'full' : ''}`}>
-        <div className="bar">
-          <div style={{ width: `${Math.min((filled / total) * 100, 100)}%` }}></div>
-        </div>
-        <div className="lbl">
-          <span className="filled">{isFull ? 'Full · waitlist' : `${filled} signed up`}</span>
-          <span>of {total}</span>
-        </div>
       </div>
-      )}
-      <span className="opp-cta">
-        {o.signupUrl ? 'Details' : isFull ? 'Waitlist' : 'Sign up'} <span className="arrow">→</span>
-      </span>
-    </article>
+    </div>
   );
 }

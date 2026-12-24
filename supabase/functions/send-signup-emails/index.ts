@@ -305,7 +305,7 @@ function adminNotificationHTML({
       </table>
 
       <p style="font-size:13px;line-height:1.6;color:#888;margin:24px 0 0 0;font-style:italic;">
-        Admin panel coming in Stage 3 — for now, sign-ups live in the Supabase dashboard.
+        All sign-ups are in the <a href="https://thechurchinthecity.org/#admin" style="color:#888;">admin panel</a>.
       </p>
     </td></tr>
   `;

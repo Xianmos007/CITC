@@ -209,10 +209,9 @@ export function CustomPageEditor({ id, gallery, onSaved, onDeleted }) {
 
       <fieldset className="pages-group">
         <legend>Top of page</legend>
-        {field('label', 'Small label')}
-        {field('headingLine1', 'Heading, first part')}
-        {field('headingEm', 'Heading, highlighted words')}
-        {field('headingLine2', 'Heading, last part')}
+        {field('headingLine1', 'Heading')}
+        {page.content.headingEm && field('headingEm', 'Heading, middle part')}
+        {page.content.headingLine2 && field('headingLine2', 'Heading, last part')}
         {field('sub', 'Intro text', 'long')}
       </fieldset>
 
@@ -236,7 +235,6 @@ export function CustomPageEditor({ id, gallery, onSaved, onDeleted }) {
           {blocks.map((b, i) => (
             <fieldset key={i} className="pages-group">
               <legend>Block {i + 1}</legend>
-              {field(`blocks.${i}.eyebrow`, 'Small label')}
               {field(`blocks.${i}.heading`, 'Heading')}
               {field(`blocks.${i}.text`, 'Text (leave a blank line between paragraphs)', 'long')}
               {field(`blocks.${i}.photo.src`, 'Photo (optional)', 'photo')}
@@ -251,7 +249,7 @@ export function CustomPageEditor({ id, gallery, onSaved, onDeleted }) {
           <button
             type="button"
             className="btn btn-ghost btn-sm"
-            onClick={() => setContent('blocks', [...blocks, { eyebrow: '', heading: '', text: '', photo: { src: '', alt: '' } }])}
+            onClick={() => setContent('blocks', [...blocks, { heading: '', text: '', photo: { src: '', alt: '' } }])}
           >
             Add a block
           </button>
