@@ -572,12 +572,12 @@ export function OppEditor({ opp, copyFrom, presetPartnerId, rows = [], partners 
           onToggle={(e) => setPreviewOpen(e.currentTarget.open)}
         >
           <summary>Preview</summary>
-          <div className="opp-editor-preview-inner">
-            <span className="admin-preview-label">Card</span>
+          <div className="opp-editor-preview-inner public">
+            <span className="admin-preview-label">In the list</span>
             <OppCard o={preview} preview />
             <span className="admin-preview-label">When someone opens it</span>
             <div className="modal admin-preview-modal">
-              <OppModalHead o={preview} full={preview.filled >= preview.total} />
+              <OppModalHead o={preview} />
               <div className="modal-body">
                 <OppDetailsBody o={preview} />
               </div>

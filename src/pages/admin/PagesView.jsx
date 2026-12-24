@@ -11,79 +11,56 @@ import { PhotoDropzone } from './components/PhotoDropzone.jsx';
 // =====================================================================
 
 // Fields that are addresses or numbering, not words to edit here.
-const SKIP = new Set(['to', 'href', 'num', 'tag', 'roman', 'pos', 'id']);
-const LONG = new Set(['sub', 'body', 'lede', 'quote', 'scripture', 'benediction']);
+const SKIP = new Set(['to', 'href', 'pos', 'id']);
+const LONG = new Set(['sub', 'body', 'quote', 'scripture', 'joinLine']);
 
 const SECTION_LABELS = {
   hero: 'Top of page',
-  howItWorks: 'How it works',
-  saturdays: 'The Saturdays photos',
-  featuredPartners: 'Featured partners',
-  currentOpportunities: "This week's open needs",
+  serveDay: 'Next Serve Day',
+  otherWays: 'Other ways to help',
+  photoRow: 'Photo row',
   yardHelp: 'Yard help',
-  vision: 'Vision',
-  foundation: 'Foundation',
-  mission: 'Mission',
-  origin: 'Origin',
-  values: 'Values',
-  weAreNot: 'What we are and are not',
-  cta: 'Invitation at the bottom',
-  brand: 'Name and place',
+  story: 'What we do',
+  verse: 'Jeremiah 29:7',
+  churchesHeading: 'Churches',
+  joinLine: 'Line before the email address',
+  submitLine: 'Line before the email address',
+  emptyLine: 'When nothing is posted',
   navLinks: 'Menu',
+  helpButton: 'Menu button',
   footer: 'Footer',
   who: 'Who we are page',
-  partners: 'Partners page',
-  volunteer: 'Find a need page',
+  partners: 'Partners',
+  volunteer: 'Ways to help page',
 };
 
 const KEY_LABELS = {
-  eyebrow: 'Small label above the heading',
-  label: 'Small label',
+  label: 'Label',
+  labelEs: 'Label in Spanish',
   heading: 'Heading',
-  headingLine1: 'Heading, first part',
-  headingLine2: 'Heading, last part',
-  headingEm: 'Heading, highlighted words',
-  headingLine1Em: 'Heading, highlighted words',
-  headingLine2Em: 'Heading, highlighted words',
-  headingLine1End: 'Heading, after the highlight',
-  headingLine2End: 'Heading, end',
   sub: 'Intro text',
+  joinLine: 'Text',
+  submitLine: 'Text',
+  emptyLine: 'Text',
+  churchesHeading: 'Heading',
   body: 'Text',
-  lede: 'Opening sentence',
+  link: 'Link text',
+  button: 'Button',
+  spanishLink: 'Link to the Spanish page',
   paragraphs: 'Paragraphs',
   quote: 'Quote',
   quoteAttribution: 'Quote reference',
   scripture: 'Scripture',
   scriptureAttribution: 'Scripture reference',
   headlineWords: 'Headline',
-  goldWord: 'Gold word in the headline',
-  photoLabel: 'Photo caption',
-  ministries: 'Count label for ministries',
-  congregations: 'Count label for congregations',
-  fromLabel: '"From" label',
-  fromText: '"From" text',
-  toLabel: '"To" label',
-  toText: '"To" text',
-  weAre: 'What we are',
-  title: 'Title',
   src: 'Photo',
   alt: 'Photo description (read aloud by screen readers)',
   caption: 'Caption',
-  benediction: 'Benediction',
-  benedictionAttribution: 'Benediction reference',
-  copyright: 'Copyright line',
-  tagline: 'Tagline',
-  name: 'Name',
-  location: 'Place',
-  locationLong: 'Place, long form',
+  place: 'Place',
 };
 
 const ITEM_NAMES = {
-  steps: 'Step',
-  items: 'Value',
   navLinks: 'Menu link',
-  columns: 'Column',
-  links: 'Link',
   who: 'Photo',
   partners: 'Photo',
   volunteer: 'Photo',
@@ -109,7 +86,6 @@ function fieldLabel(path, pageKey) {
 function fieldType(key, value) {
   if (typeof value === 'boolean') return 'switch';
   if (Array.isArray(value)) return key === 'headlineWords' ? 'words' : 'list';
-  if (key === 'goldWord') return 'gold';
   if (key === 'src') return 'photo';
   if (LONG.has(key) || value.length > 90) return 'long';
   return 'text';
@@ -268,7 +244,8 @@ export function PagesView() {
         <div className="pages-editor">
           <nav className="pages-list" aria-label="Pages">
             {EDITABLE_PAGES.map((p) => {
-              const count = Object.keys(saved[p.key] || {}).length;
+              // Saved changes to a field the page no longer has don't count.
+              const count = Object.keys(saved[p.key] || {}).filter((k) => getAt(DEFAULTS[p.key], k) !== undefined).length;
               return (
                 <button
                   key={p.key}
@@ -322,7 +299,6 @@ export function PagesView() {
                     changed={f.path in draft}
                     onChange={(v) => setValue(f.path, v)}
                     onReset={() => setValue(f.path, getAt(defaults, f.path))}
-                    headlineWords={f.type === 'gold' ? valueOf(f.path.replace(/goldWord$/, 'headlineWords')) : null}
                     gallery={gallery}
                     onError={setError}
                   />
@@ -349,7 +325,7 @@ export function PagesView() {
   );
 }
 
-export function Field({ field, label, value, changed, onChange, onReset, headlineWords, gallery, onError }) {
+export function Field({ field, label, value, changed, onChange, onReset, gallery, onError }) {
   const id = `pf-${field.path.replace(/\./g, '-')}`;
   const head = (
     <div className="pages-field-head">
@@ -373,23 +349,6 @@ export function Field({ field, label, value, changed, onChange, onReset, headlin
           </button>
         )}
       </label>
-    );
-  }
-
-  if (field.type === 'gold') {
-    const words = (headlineWords || []).filter(Boolean);
-    return (
-      <div className={`field pages-field ${changed ? 'changed' : ''}`}>
-        {head}
-        <select id={id} value={value} onChange={(e) => onChange(e.target.value)}>
-          {!words.includes(value) && <option value={value}>{value || '(none)'}</option>}
-          {[...new Set(words)].map((w) => (
-            <option key={w} value={w}>
-              {w}
-            </option>
-          ))}
-        </select>
-      </div>
     );
   }
 

@@ -24,7 +24,11 @@ anything he must do himself in plain steps; don't narrate work already done.
 
 ## Layout
 - `src/App.jsx` — routing + public frame. Admin renders at `/#admin`.
-- `src/components/Chrome.jsx` — meta bar, nav, footer
+- `src/components/Chrome.jsx` — floating menu (logo and links are two pieces
+  of glass) and footer
+- `src/styles/public.css` — the look of the public site, all inside `.public`.
+  `site.css` holds the shared base, the photo layouts and motion, and the hero
+  drawing. The admin panel and `/serve-day` keep their own older look.
 - `src/pages/` — public pages; `volunteer/` has BrowseTab + OppModal
 - `src/pages/admin/` — admin panel, lazy-loaded at `#admin`: `AdminPage.jsx`
   (auth gate + tabs), one file per view (`OpportunitiesView`, `OppEditor`,
@@ -42,9 +46,10 @@ anything he must do himself in plain steps; don't narrate work already done.
   (admin client, persisted session), `content.js` (public reads + row
   mappers), `format.js` (`formatWhen`), `share.js` (links, text message,
   calendar), `signups.js`, `admin.js` (admin CRUD), `galleryUpload.js`
-- `src/hooks/useContent.js` — loads DB content once; falls back to
-  `src/data/*.js` static content if the DB is unreachable
-- `src/data/` — editable copy for each page (headings, nav, footer)
+- `src/hooks/useContent.js` — loads DB content once; if the DB is
+  unreachable, pages say so and give the team's email (no made-up listings)
+- `src/data/` — editable copy for each page (headings, nav, footer).
+  `pagePhotos.js` and `homePhotos.js` pick the photos: no photo on two pages
 - `src/content/blog/*.md` + `src/data/blog.js` — blog is a **static markdown
   pipeline**, not Supabase. Migration "0008_blog.sql" was never run; ignore it.
 - `supabase/migrations/` — only 0007+ are in the repo; earlier schema lives in
@@ -110,16 +115,27 @@ work yourself; only stop for him where marked **ask first**.
 - JSX text doesn't process `’`-style escapes — use the real character.
 
 ## Brand rules (non-negotiable)
-- Fonts: Cormorant Garamond (`--serif`, headlines), Inter (`--sans`, body),
-  JetBrains Mono (`--mono`, eyebrows/labels only, caps, wide tracking).
-- Palette via tokens in `src/styles/tokens.css` only: paper `#FBF7EE`
-  background, ink `#14120F`, gold `#B8923E` accent, sage = confirmed,
-  clay = urgent. No new colors.
+(Public site, as Cristian approved it on Dec 23, 2026.)
+- Fonts: Jost 600/700 for headings (`--serif` inside `.public`), Figtree
+  (`--sans`) for everything else. No italic or gold words in headings, no
+  small caps labels above them, no section numbers.
+- The real logo (`src/assets/logo.png`, `logo-white.png`), not typed out.
+- White pages, ink `#1C1A16` text, gold only for links' underline and
+  the Serve Day button, river blue-green behind the yard help block. The hero
+  keeps its sunrise colors. Tokens in `tokens.css` and at the top of
+  `public.css`; no new colors.
 - Sentence case for headings, buttons, nav. Never Title Case.
-- Square edges, 2px radius max. No pills, no rounded cards.
-- One gold accent per section. No emoji. Motion gentle; honor
+- Lists are plain rows with a line between them, no cards. Buttons have a
+  4px radius; only the menu is rounded.
+- Photos keep the layouts, motion, tint and grain in `site.css` (Cristian's
+  choice), and the hero drawing and its animation stay.
+- No emoji, no arrows in buttons. Motion gentle; honor
   `prefers-reduced-motion`.
-- Voice: quiet, specific, local ("Saturdays", "Titusville"), never salesy.
+- Voice: say the plain fact (who, what day, where). No slogans, no em-dashes,
+  nothing about how people will feel, and nothing we can't back up.
+- No photos where a child can be recognized unless Cristian says the
+  parents agreed.
+- The blog goes back in the menu when there are three posts.
 - No new dependencies unless the spec names one or Cristian agrees.
 
 ## Current work

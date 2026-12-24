@@ -67,6 +67,15 @@ export function safeSignupUrl(value) {
   }
 }
 
+// Whose page the sign-up is on. Serve Day's sign-up is Trinity's, whichever
+// ministry the listing belongs to.
+const SIGNUP_HOSTS = { 'trinitycc.churchcenter.com': 'Trinity Community Church' };
+
+export function signupOwner(o) {
+  if (!o?.signupUrl) return '';
+  return SIGNUP_HOSTS[new URL(o.signupUrl).hostname] || o.partner || 'the partner';
+}
+
 function mapPartner(row) {
   return {
     id: row.id,
@@ -76,7 +85,7 @@ function mapPartner(row) {
     type: row.type,
     location: row.default_location || '',
     logo: row.logo_url || '',
-    website: row.website_url || '',
+    website: safeSignupUrl(row.website_url) || '',
     since: row.since_text,
     vols: row.volunteers_text,
     mission: row.mission,
@@ -165,15 +174,6 @@ export async function fetchPartners() {
   return (data || []).map(mapPartner);
 }
 
-// ---- Derived filter options (replaces the hand-maintained list) ----
-
-export function deriveFilterOptions(opps) {
-  const partners = [...new Set(opps.map((o) => o.partner).filter(Boolean))];
-  const types = [...new Set(opps.map((o) => o.type).filter(Boolean))];
-  const skills = [...new Set(opps.flatMap((o) => o.skills || []))];
-  return { partners, types, skills };
-}
-
 // ---- Gallery -------------------------------------------------------
 
 function mapGalleryPhoto(row) {
@@ -190,7 +190,7 @@ function mapGalleryPhoto(row) {
 
 /**
  * Fetch published gallery photos, ordered for display.
- * Returns [] on failure (caller falls back to static).
+ * Returns [] on failure.
  */
 export async function fetchGalleryPhotos() {
   if (!isSupabaseReady) return [];
@@ -206,18 +206,4 @@ export async function fetchGalleryPhotos() {
     return [];
   }
   return (data || []).map(mapGalleryPhoto);
-}
-
-export async function fetchGalleryCategories() {
-  if (!isSupabaseReady) return [];
-  const { data, error } = await supabase
-    .from('gallery_categories')
-    .select('key, label, sort_order')
-    .order('sort_order', { ascending: true });
-
-  if (error) {
-    console.error('[CITC] fetchGalleryCategories error:', error);
-    return [];
-  }
-  return (data || []).map((row) => ({ key: row.key, label: row.label }));
 }

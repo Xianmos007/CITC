@@ -27,9 +27,9 @@ export const EDITABLE_PAGES = [
   { key: 'home', label: 'Home: text', obj: home, path: '/' },
   { key: 'who', label: 'Who we are', obj: who, path: '/who' },
   { key: 'partners', label: 'Partners', obj: partnersPage, path: '/partners' },
-  { key: 'volunteer', label: 'Find a need', obj: volunteerPage, path: '/volunteer' },
-  { key: 'gallery', label: 'The Saturdays', obj: galleryPage, path: '/gallery' },
-  { key: 'blog', label: 'Field notes', obj: blogPage, path: '/blog' },
+  { key: 'volunteer', label: 'Ways to help', obj: volunteerPage, path: '/volunteer' },
+  { key: 'gallery', label: 'Photos', obj: galleryPage, path: '/gallery' },
+  { key: 'blog', label: 'Blog', obj: blogPage, path: '/blog' },
   { key: 'photos', label: 'Page photos', obj: pagePhotos, path: '/who' },
   { key: 'site', label: 'Menu and footer', obj: site, path: '/' },
 ];

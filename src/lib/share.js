@@ -6,7 +6,7 @@
 //   filled, ... }.
 // =====================================================================
 import { siteUrl } from '../data/pageMeta.js';
-import { formatWhen } from './format.js';
+import { formatWhen, durationHours } from './format.js';
 
 const TZ = 'America/New_York';
 
@@ -16,7 +16,7 @@ export const oppLink = (id) => `${siteUrl}/volunteer/${id}`;
 export function textMessage(o) {
   const { date, time } = formatWhen(o);
   const left = Math.max((Number(o.total) || 0) - (Number(o.filled) || 0), 0);
-  let msg = `Serve with us — ${o.title}`;
+  let msg = `Serve with us: ${o.title}`;
   if (o.partner) msg += ` with ${o.partner}`;
   if (date) msg += `, ${date}`;
   if (time) msg += ` at ${time}`;
@@ -50,17 +50,6 @@ export async function copyText(text) {
 }
 
 // ---- Calendar -------------------------------------------------------
-
-// Hours from a duration label: "2 hours", "2.5 hours", "90 minutes",
-// "Half day", "Full day". 2 when it can't tell.
-export function durationHours(label) {
-  const s = String(label || '').toLowerCase();
-  if (s.includes('half day')) return 4;
-  if (s.includes('full day')) return 8;
-  const n = parseFloat(s);
-  if (!Number.isFinite(n) || n <= 0) return 2;
-  return /min/.test(s) ? n / 60 : n;
-}
 
 /** True when a need has a real date to put on a calendar. */
 export const canAddToCalendar = (o) => Boolean(o && !o.isOngoing && o.eventDate);

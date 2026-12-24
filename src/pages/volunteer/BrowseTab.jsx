@@ -1,166 +1,32 @@
-import { useState, useMemo } from 'react';
-import { deriveFilterOptions } from '../../lib/content.js';
+import { useState } from 'react';
 import { OppCard } from '../../components/OppCard.jsx';
+import { CantLoad, TeamEmail } from '../../components/TeamEmail.jsx';
+import { volunteerPage } from '../../data/opportunities.js';
 
-export function BrowseTab({ opportunities = [], loading = false }) {
+// A search box only earns its place once the list is long.
+const SEARCH_FROM = 10;
+
+export function BrowseTab({ opportunities = [], loading = false, offline = false }) {
   const [search, setSearch] = useState('');
-  const [filters, setFilters] = useState({
-    partner: new Set(),
-    type: new Set(),
-    skill: new Set(),
-  });
+  if (loading) return <p>Loading…</p>;
+  if (offline) return <CantLoad />;
+  if (opportunities.length === 0) return <p>{volunteerPage.emptyLine} <TeamEmail subject="I’d like to help" /></p>;
 
-  const filterOptions = useMemo(
-    () => deriveFilterOptions(opportunities),
-    [opportunities]
-  );
-  const openCount = opportunities.filter((o) => o.filled < o.total).length;
-  const isLowCount = openCount <= 4;
-
-  const toggle = (group, value) => {
-    setFilters((prev) => {
-      const next = new Set(prev[group]);
-      if (next.has(value)) next.delete(value);
-      else next.add(value);
-      return { ...prev, [group]: next };
-    });
-  };
-  const setPartnerFilter = (value) => {
-    setFilters((prev) => ({ ...prev, partner: value ? new Set([value]) : new Set() }));
-  };
-
-  const filtered = useMemo(
-    () =>
-      opportunities.filter((o) => {
-        if (search) {
-          const s = search.toLowerCase();
-          if (!(o.title.toLowerCase().includes(s) || o.partner.toLowerCase().includes(s))) return false;
-        }
-        if (filters.partner.size && !filters.partner.has(o.partner)) return false;
-        if (filters.type.size && !filters.type.has(o.type)) return false;
-        if (filters.skill.size && !o.skills.some((s) => filters.skill.has(s))) return false;
-        return true;
-      }),
-    [search, filters, opportunities]
-  );
+  const s = search.trim().toLowerCase();
+  const shown = s
+    ? opportunities.filter((o) => `${o.title} ${o.partner} ${o.desc || ''}`.toLowerCase().includes(s))
+    : opportunities;
 
   return (
-    <div className="container">
-      {isLowCount && (
-        <div className="compact-filters">
-          <div className="search-bar">
-            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search needs…" />
-            <span className="meta">{filtered.length}</span>
-          </div>
-          <select
-            value={filters.partner.size === 1 ? [...filters.partner][0] : ''}
-            onChange={(e) => setPartnerFilter(e.target.value)}
-          >
-            <option value="">All partners</option>
-            {filterOptions.partners
-              .filter((p) => opportunities.some((o) => o.partner === p))
-              .map((p) => <option key={p} value={p}>{p}</option>)}
-          </select>
+    <>
+      {opportunities.length >= SEARCH_FROM && (
+        <div className="field ways-search">
+          <label htmlFor="ways-search">Search</label>
+          <input id="ways-search" type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
       )}
-      <div className={`browse-grid ${isLowCount ? 'low-count' : ''}`}>
-        {!isLowCount && (
-        <aside className="filters">
-          <div className="search-bar">
-            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search needs…" />
-            <span className="meta">{filtered.length}</span>
-          </div>
-          <div className="filter-group">
-            <h2>Partner</h2>
-            {filterOptions.partners.map((p) => {
-              const ct = opportunities.filter((o) => o.partner === p).length;
-              if (ct === 0) return null;
-              return (
-                <label key={p} className="filter-check">
-                  <input
-                    type="checkbox"
-                    checked={filters.partner.has(p)}
-                    onChange={() => toggle('partner', p)}
-                  />
-                  {p}
-                  <span className="ct">{ct}</span>
-                </label>
-              );
-            })}
-          </div>
-          <div className="filter-group">
-            <h2>Kind of work</h2>
-            {filterOptions.types.map((t) => {
-              const ct = opportunities.filter((o) => o.type === t).length;
-              if (ct === 0) return null;
-              return (
-                <label key={t} className="filter-check">
-                  <input
-                    type="checkbox"
-                    checked={filters.type.has(t)}
-                    onChange={() => toggle('type', t)}
-                  />
-                  {t}
-                  <span className="ct">{ct}</span>
-                </label>
-              );
-            })}
-          </div>
-          <div className="filter-group">
-            <h2>Good fit</h2>
-            {filterOptions.skills.map((s) => {
-              const ct = opportunities.filter((o) => o.skills?.includes(s)).length;
-              if (ct === 0) return null;
-              return (
-                <label key={s} className="filter-check">
-                  <input
-                    type="checkbox"
-                    checked={filters.skill.has(s)}
-                    onChange={() => toggle('skill', s)}
-                  />
-                  {s}
-                  <span className="ct">{ct}</span>
-                </label>
-              );
-            })}
-          </div>
-        </aside>
-        )}
-        <div>
-          <div className="opps-head">
-            <h2>
-              Open this week & next
-            </h2>
-            <span className="meta">
-              Sorted by date
-            </span>
-          </div>
-          <div className="opps">
-            {loading && (
-              <div className="empty-state">
-                <h4>Loading needs…</h4>
-                <p>One moment while we pull the latest from the city.</p>
-              </div>
-            )}
-            {!loading && filtered.length === 0 && (
-              <div className="empty-state">
-                {opportunities.length === 0 ? (
-                  <>
-                    <h4>No needs posted just yet.</h4>
-                    <p>We're lining up the next round of Saturdays. Check back soon — or come to a Sunday and we'll point you to something.</p>
-                  </>
-                ) : (
-                  <>
-                    <h4>Nothing matches.</h4>
-                    <p>Try fewer filters — or come to a Saturday and we'll find something.</p>
-                  </>
-                )}
-              </div>
-            )}
-            {!loading && filtered.map((o) => <OppCard key={o.id} o={o} />)}
-          </div>
-        </div>
-      </div>
-    </div>
+      <div className="ways">{shown.map((o) => <OppCard key={o.id} o={o} />)}</div>
+      {shown.length === 0 && <p>Nothing matches “{search}”.</p>}
+    </>
   );
 }

@@ -1,130 +1,138 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { site } from '../data/site.js';
+import { teamEmail } from '../lib/mailto.js';
+import logoUrl from '../assets/logo.png';
+import logoWhiteUrl from '../assets/logo-white.png';
 import flameUrl from '../assets/flame.png';
 
-/* ============ SiteNav ============ */
-const linkClass = (base) => ({ isActive }) => `${base} ${isActive ? 'active' : ''}`;
+// The menu and footer switch to Spanish on the Spanish yard help page.
+function useSpanish() {
+  const { pathname, search } = useLocation();
+  return pathname.replace(/\/$/, '') === '/help' && new URLSearchParams(search).get('lang') === 'es';
+}
+const labelOf = (item, es) => (es && item.labelEs) || item.label;
+const linkTo = (item, es) => (es && item.to === '/help' ? '/help?lang=es' : item.to);
+
+/* ============ SiteNav: the logo and the menu, floating apart ============ */
+
+// `dark`: the glass is over a dark block, so it turns dark too.
+// `slim`: scrolling down shrinks the logo to the flame; scrolling up
+// brings it back.
+function useFloating(logoRef, pathname) {
+  const [state, setState] = useState({ dark: false, slim: false });
+  useEffect(() => {
+    let last = window.scrollY;
+    let slim = false;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const logo = logoRef.current?.getBoundingClientRect();
+      if (!logo) return;
+      const y = logo.top + logo.height / 2;
+      const dark = [...document.querySelectorAll('.vision, .site-footer')].some((el) => {
+        const r = el.getBoundingClientRect();
+        return r.height > 0 && r.top <= y && r.bottom >= y;
+      });
+      const now = window.scrollY;
+      if (now < 140) slim = false;
+      else if (now > last + 6) slim = true;
+      else if (now < last - 6) slim = false;
+      last = now;
+      setState((s) => (s.dark === dark && s.slim === slim ? s : { dark, slim }));
+    };
+    const queue = () => { if (!frame) frame = requestAnimationFrame(update); };
+    queue();
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', queue);
+      window.removeEventListener('resize', queue);
+    };
+  }, [logoRef, pathname]);
+  return state;
+}
 
 export function SiteNav() {
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
+  const es = useSpanish();
+  const headRef = useRef(null);
+  const logoRef = useRef(null);
+  const buttonRef = useRef(null);
+  const { dark, slim } = useFloating(logoRef, pathname);
 
   // Navigating always closes the panel, so the next page isn't hidden behind it.
   // Adjusting state during render (not in an effect) when the path changes.
   const [lastPath, setLastPath] = useState(pathname);
   if (pathname !== lastPath) {
     setLastPath(pathname);
-    setMenuOpen(false);
+    setOpen(false);
   }
 
   useEffect(() => {
-    if (!menuOpen) return undefined;
+    if (!open) return undefined;
     const onKey = (e) => {
-      if (e.key === 'Escape') setMenuOpen(false);
+      if (e.key !== 'Escape') return;
+      setOpen(false);
+      buttonRef.current?.focus();
+    };
+    const onPointer = (e) => {
+      if (!headRef.current?.contains(e.target)) setOpen(false);
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [menuOpen]);
+    window.addEventListener('pointerdown', onPointer);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('pointerdown', onPointer);
+    };
+  }, [open]);
 
   return (
-    <nav className="site-nav">
-      <div className="site-nav-inner">
-        <Link className="logo-mark" to="/" aria-label="Church in the City, home">
-          <img src={flameUrl} alt="" />
-          <div>
-            <div className="logo-text">{site.brand.name}</div>
-            <div className="logo-sub">{site.brand.location}</div>
-          </div>
+    <header className={`site-head ${dark ? 'dark' : ''} ${slim ? 'slim' : ''}`} ref={headRef}>
+      <div className="head-bar">
+        <Link className="head-logo" to="/" aria-label="Church in the City, home" ref={logoRef}>
+          <img className="on-light" src={logoUrl} alt="" width="640" height="352" />
+          <img className="on-dark" src={logoWhiteUrl} alt="" width="640" height="352" />
+          <img className="flame" src={flameUrl} alt="" />
         </Link>
-        <div className="nav-links">
-          {site.navLinks.map(({ to, label }) => (
-            <NavLink key={to} to={to} className={linkClass('nav-link')}>
-              {label}
-            </NavLink>
-          ))}
-        </div>
-        {/* "Find a need" is the only nav entry for the volunteer page, so it
-            carries the active state there (NavLink adds .active and
-            aria-current, including on /volunteer/<id>). */}
-        <NavLink to="/volunteer" className={linkClass('nav-cta')}>
-          Find a need <span className="arrow">→</span>
-        </NavLink>
         <button
-          className="nav-toggle"
-          aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-          aria-expanded={menuOpen}
-          aria-controls="mobile-nav"
-          onClick={() => setMenuOpen((open) => !open)}
+          type="button"
+          className="head-menu"
+          aria-expanded={open}
+          aria-controls="site-menu"
+          onClick={() => setOpen((o) => !o)}
+          ref={buttonRef}
         >
-          <span className={`nav-toggle-bars ${menuOpen ? 'open' : ''}`} aria-hidden="true">
-            <i />
-            <i />
-            <i />
-          </span>
+          {es ? 'Menú' : 'Menu'} <i aria-hidden="true" />
         </button>
-      </div>
-      {menuOpen && (
-        <div className="mobile-nav" id="mobile-nav">
-          {site.navLinks.map(({ to, label }) => (
-            <NavLink
-              key={to}
-              to={to}
-              className={linkClass('mobile-nav-link')}
-              onClick={() => setMenuOpen(false)}
-            >
-              {label}
-            </NavLink>
+        <nav id="site-menu" className={`head-nav ${open ? 'open' : ''}`} onClick={() => setOpen(false)}>
+          {site.navLinks.map((item) => (
+            <NavLink key={item.to} to={linkTo(item, es)}>{labelOf(item, es)}</NavLink>
           ))}
-          <NavLink
-            to="/volunteer"
-            className={linkClass('mobile-nav-cta')}
-            onClick={() => setMenuOpen(false)}
-          >
-            Find a need <span className="arrow">→</span>
-          </NavLink>
-        </div>
-      )}
-    </nav>
+          <NavLink to="/volunteer" className="btn btn-primary">{labelOf(site.helpButton, es)}</NavLink>
+        </nav>
+      </div>
+    </header>
   );
 }
 
 /* ============ Footer ============ */
 export function Footer() {
+  const es = useSpanish();
   return (
     <footer className="site-footer">
-      <div className="container">
-        <div className="footer-grid">
-          <div className="footer-brand">
-            <div className="logo-mark">
-              <img src={flameUrl} alt="" />
-              <div>
-                <div className="logo-text">{site.brand.name}</div>
-                <div className="logo-sub">{site.brand.locationLong}</div>
-              </div>
-            </div>
-            <p className="footer-tagline">
-              {site.footer.benediction}
-              <span className="attr">{site.footer.benedictionAttribution}</span>
-            </p>
-          </div>
-          {site.footer.columns.map((col) => (
-            <div key={col.heading} className="footer-col">
-              <h2>{col.heading}</h2>
-              <ul>
-                {col.links.map((l) => (
-                  <li key={l.label}>
-                    {l.to ? <Link to={l.to}>{l.label}</Link> : <a href={l.href}>{l.label}</a>}
-                  </li>
-                ))}
-              </ul>
-            </div>
+      <div className="wrap">
+        <img src={logoWhiteUrl} alt="Church in the City" width="640" height="352" />
+        <div className="footer-links">
+          <Link to="/volunteer">{labelOf(site.helpButton, es)}</Link>
+          {site.navLinks.map((item) => (
+            <Link key={item.to} to={linkTo(item, es)}>{labelOf(item, es)}</Link>
           ))}
         </div>
-        <div className="footer-bottom">
-          <span>{site.footer.copyright}</span>
-          <span>{site.footer.tagline}</span>
-        </div>
+        <div><a href={`mailto:${teamEmail}`}>{teamEmail}</a></div>
+        <p className="footer-place">{site.footer.place}</p>
       </div>
     </footer>
   );

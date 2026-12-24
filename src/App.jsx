@@ -45,8 +45,8 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
-  // Load opportunities + partners from the database once, shared by all
-  // pages. Falls back to bundled static data if the DB is unreachable.
+  // Load opportunities, partners and photos from the database once, shared
+  // by all pages.
   const content = useContent();
 
   // Scroll to top when the page changes — but not when a need's modal
@@ -69,7 +69,7 @@ export default function App() {
     );
   }
 
-  const { opportunities, partners, galleryPhotos, galleryCategories, loading } = content;
+  const { opportunities, partners, galleryPhotos, loading, offline } = content;
 
   return (
     <Routes>
@@ -78,17 +78,17 @@ export default function App() {
           index
           element={<HomePage opportunities={opportunities} partners={partners} loading={loading} />}
         />
-        <Route path="who" element={<WhoPage partners={partners} />} />
-        <Route path="partners" element={<PartnersPage partners={partners} loading={loading} />} />
+        <Route path="who" element={<WhoPage />} />
+        <Route path="partners" element={<PartnersPage partners={partners} loading={loading} offline={offline} />} />
         {/* One route with an optional id, so the list stays mounted (and
             keeps its filters) while a need's modal opens and closes. */}
         <Route
           path="volunteer/:oppId?"
-          element={<VolunteerRoute opportunities={opportunities} loading={loading} />}
+          element={<VolunteerRoute opportunities={opportunities} loading={loading} offline={offline} />}
         />
         <Route
           path="gallery"
-          element={<GalleryPage photos={galleryPhotos} categories={galleryCategories} />}
+          element={<GalleryPage photos={galleryPhotos} loading={loading} offline={offline} />}
         />
         <Route path="blog" element={<BlogIndex />} />
         <Route path="blog/:slug" element={<BlogPost />} />
@@ -106,15 +106,15 @@ export default function App() {
 
 function PublicFrame() {
   return (
-    <>
+    <div className="public">
       <SiteNav />
-      <Outlet />
+      <main><Outlet /></main>
       <Footer />
-    </>
+    </div>
   );
 }
 
-function VolunteerRoute({ opportunities, loading }) {
+function VolunteerRoute({ opportunities, loading, offline }) {
   const { oppId } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
@@ -143,7 +143,7 @@ function VolunteerRoute({ opportunities, loading }) {
 
   return (
     <>
-      <VolunteerPage opportunities={opportunities} loading={loading} />
+      <VolunteerPage opportunities={opportunities} loading={loading} offline={offline} />
       {oppId && (
         <OppModal
           key={oppId}
@@ -169,20 +169,10 @@ function NotFound() {
     <div className="page">
       <Seo title="Page not found · Church in the City" />
       <section className="page-hero">
-        <div className="container">
-          <span className="label">Not found</span>
-          <h1>
-            This page <em>isn&rsquo;t here.</em>
-          </h1>
-          <p className="sub">The link may be old, or the address mistyped.</p>
-          <div className="hero-ctas" style={{ marginTop: 32 }}>
-            <Link className="btn btn-primary" to="/">
-              Go home <span className="arrow">→</span>
-            </Link>
-            <Link className="btn btn-ghost" to="/volunteer">
-              Find a need
-            </Link>
-          </div>
+        <div className="wrap">
+          <h1>Page not found</h1>
+          <p className="sub">The link may be old, or the address may have a typo in it.</p>
+          <p><Link className="btn btn-primary" to="/">Go to the home page</Link></p>
         </div>
       </section>
     </div>

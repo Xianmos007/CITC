@@ -5,22 +5,18 @@
 // ============================================================
 
 export const links = {
-  place: 'Titusville, Florida',
-  // The heading reads as one line; the middle word is set in gold.
-  titleStart: 'Seek the',
-  titleGold: 'welfare',
-  titleEnd: 'of the city.',
-  sub: 'Local churches serving Titusville together.',
+  title: 'Seek the welfare of the city.',
+  sub: 'We’re churches in Titusville that serve our neighbors together.',
 
   items: [
     {
-      label: "What's Church in the City?",
-      note: 'Who we are and why we serve together',
+      label: 'Who we are',
+      note: 'How Church in the City started and what we do',
       to: '/who',
     },
     {
-      label: 'Serve now',
-      note: 'Find a way to help this week',
+      label: 'Ways to help',
+      note: 'Serve Day and other ways to volunteer',
       to: '/volunteer',
       primary: true,
     },

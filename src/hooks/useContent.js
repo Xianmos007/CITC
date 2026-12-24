@@ -1,91 +1,40 @@
 // =====================================================================
-// useContent — loads opportunities + partners from the database once,
-// with the bundled static data as a fallback so the site is never blank.
+// useContent — loads opportunities, partners and photos from the
+// database once, shared by all pages.
 //
-// Returns: { opportunities, partners, loading, error, source }
-//   source is 'db' when live data loaded, 'static' when we fell back.
+// Returns: { opportunities, partners, galleryPhotos, loading, offline }
+//   offline is true when the database couldn't be reached; pages then say
+//   so and give the team's email instead of a list.
 // =====================================================================
 import { useEffect, useState } from 'react';
-import {
-  fetchOpportunities,
-  fetchPartners,
-  fetchGalleryPhotos,
-  fetchGalleryCategories,
-} from '../lib/content.js';
-import { opportunities as staticOpps } from '../data/opportunities.js';
-import { partners as staticPartners } from '../data/partners.js';
-import { formatWhen } from '../lib/format.js';
+import { fetchOpportunities, fetchPartners, fetchGalleryPhotos } from '../lib/content.js';
 
-// The partners page lists each partner's open needs. Derive them from the
-// same upcoming opportunities the volunteer page shows.
-function withNeeds(partners, opps) {
-  return partners.map((p) => ({
-    ...p,
-    needs: opps
-      .filter((o) => o.partnerId === p.id)
-      .map((o) => ({ title: o.title, cadence: formatWhen(o).date })),
-  }));
-}
+const EMPTY = { opportunities: [], partners: [], galleryPhotos: [] };
 
 export function useContent() {
-  const [opportunities, setOpportunities] = useState([]);
-  const [partners, setPartners] = useState([]);
-  const [galleryPhotos, setGalleryPhotos] = useState([]);
-  const [galleryCategories, setGalleryCategories] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [source, setSource] = useState('loading');
+  const [state, setState] = useState({ ...EMPTY, loading: true, offline: false });
 
   useEffect(() => {
     let cancelled = false;
-
     (async () => {
+      let next;
       try {
-        const [opps, prts, gallery, galleryCats] = await Promise.all([
+        const [opportunities, partners, galleryPhotos] = await Promise.all([
           fetchOpportunities(),
           fetchPartners(),
           fetchGalleryPhotos(),
-          fetchGalleryCategories(),
         ]);
-        if (cancelled) return;
-
-        // Decide DB-vs-fallback based on PARTNERS, which are always seeded.
-        // An empty opportunities list is a valid, expected state (real
-        // opportunities are added via the admin panel), so we must NOT
-        // treat "zero opportunities" as a reason to fall back to static.
-        if (prts.length > 0) {
-          setPartners(withNeeds(prts, opps));
-          setOpportunities(opps); // may legitimately be []
-          setGalleryPhotos(gallery); // may legitimately be []
-          setGalleryCategories(galleryCats); // may legitimately be []
-          setSource('db');
-        } else {
-          // Partners empty too → DB is unreachable/unconfigured. Fall back
-          // to bundled static content so the site is never blank.
-          setPartners(staticPartners);
-          setOpportunities(staticOpps);
-          setGalleryPhotos([]); // GalleryPage falls back to its own static set
-          setGalleryCategories([]);
-          setSource('static');
-        }
+        // Partners are always there, so none means the database can't be
+        // reached. No opportunities or photos is a normal, empty state.
+        next = { opportunities, partners, galleryPhotos, offline: partners.length === 0 };
       } catch (e) {
-        if (cancelled) return;
-        console.error('[CITC] useContent failed, using static fallback:', e);
-        setOpportunities(staticOpps);
-        setPartners(staticPartners);
-        setGalleryPhotos([]);
-        setGalleryCategories([]);
-        setError(e);
-        setSource('static');
-      } finally {
-        if (!cancelled) setLoading(false);
+        console.error('[CITC] useContent failed:', e);
+        next = { ...EMPTY, offline: true };
       }
+      if (!cancelled) setState({ ...next, loading: false });
     })();
-
-    return () => {
-      cancelled = true;
-    };
+    return () => { cancelled = true; };
   }, []);
 
-  return { opportunities, partners, galleryPhotos, galleryCategories, loading, error, source };
+  return state;
 }

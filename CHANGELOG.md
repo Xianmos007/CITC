@@ -6,6 +6,88 @@ Claude Code: add an entry at the end of every phase or manual change.
 
 ---
 
+## 2026-12-23 — New look and plain wording across the public site
+
+Built from the preview Cristian approved ("Change all of them except 7",
+"I like it", "Use Two-piece", "You could go ahead and make the changes
+live"). Admin, the Serve Day app, the sign-up path and the yard help form
+work the way they did.
+
+**To go back to the old site:** revert this pull request's merge on `main`
+(the version before it is commit `37adeb4`), then put the old database
+values below back.
+
+### Code
+- `src/styles/public.css` (new): the look of the public site, all inside
+  `.public`. Jost headings, the real logo, white pages, plain rows instead
+  of cards, square buttons. `site.css` keeps the photo layouts, motion,
+  tint and grain and the hero drawing, which don't change.
+- Menu: the logo and the links are two floating pieces of glass. Over the
+  dark Serve Day block they turn dark, and after scrolling the logo shrinks
+  to the flame. The blog is out of the menu until there are three posts;
+  `/blog` and the post's link still work.
+- Every page rewritten in plain words. Gone: numbered labels, italic gold
+  words, slogans, arrows, the invented "letter" and Saturday language.
+- Home shows the next Serve Day with date, time, place and a direct sign-up
+  button, then other ways to help, photos, yard help and the partners.
+- Photos: 21 new ones from the Serve Day folders in Drive
+  (`src/assets/photos/`, `public/photos/`), none used twice, none with a
+  child you can recognize.
+- `useContent.js`: when the database can't be reached, pages say so and give
+  an email address. They used to show made-up listings.
+- Pages editor in admin: fields and labels match the new pages, and there is
+  a Spanish label for each menu link. Two changes saved earlier (the "06 ·
+  Serve Days" label and the old footer place) point at fields that are gone,
+  so they do nothing. The rows are still there.
+- `/links` and pages made in admin follow the new look.
+- Old photo and hero files are left in the repo, unused.
+
+### Database (applied with the deploy)
+Old values, in case they need to go back:
+- Serve Day `743bdcb9`: location was empty; description was "Churches across
+  our city are coming together to love our neighbors in practical ways.
+  We'll go out into the community to help neighbors with yard work and the
+  jobs around their homes they can't take care of themselves, then spend
+  time together in fellowship."
+- Training `92f96c3f`: title "Volunteer Training"; description "Join us
+  virtually as we share about the mission of Better Together."; not marked
+  online.
+- Trinity `7ca67e06`: "Trinity Community Church is a welcoming church family
+  in Titusville, Florida, gathering each Sunday at 10:00 AM to worship God
+  through singing, prayer, and the clear, expositional preaching of His
+  Word. / We are committed to glorifying the Father, exalting Jesus Christ,
+  and depending on the Holy Spirit as we grow together in faith and serve
+  one another." (two paragraphs)
+- Crosswalk `0528a6fc`: "Local church in North Titusville."
+- North Brevard Charities `7038032c`: "Our mission is to provide hope and
+  help — empowering individuals to overcome hardships and rebuild stable,
+  healthy lives."
+- Better Together `25c20e43`: "Our volunteer host families provide
+  short-term care for children, job fairs offer meaningful work
+  opportunities, and mentors guide and encourage. Uplifting long-term
+  relationships form, economic self-sufficiency becomes attainable, and
+  families remain united."
+- Hope `680288e0`: name "Hope For North Brevard"; "The mission of Hope for
+  North Brevard, Inc. is to be “a catalyst for restoring hope and unity to
+  youth and families in our community”. Hope for North Brevard will
+  accomplish this mission by supporting 3 main areas of emphasis: Youth
+  Services, Counseling Center, and Community Development."
+- Royal Oak `cbe68a24`: "A Christ-centered ministry in Titusville that walks
+  with single mothers and their families: teaching and mentoring moms as
+  parents and leaders, helping restore broken relationships, and restoring a
+  local property for community use, with job training and education to
+  follow. Open to anyone in the community."
+- Websites were empty for all partners but Royal Oak.
+- Photos: five rows added (addresses under `thechurchinthecity.org/photos/`);
+  the praying photo `2f846df4` moved from sort order 0 to -6.
+
+### Services
+- `send-signup-emails` redeployed: the email the team gets about a new
+  sign-up now points to the admin panel instead of saying the panel is
+  coming. Volunteers' emails are the same.
+
+---
+
 ## 2026-12-23 — Serve Day: tools, shirt sizes and churches without the file
 
 ### Code

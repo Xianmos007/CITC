@@ -14,11 +14,7 @@ const markdownBodies = import.meta.glob('../content/blog/*.md', {
 });
 
 function getBody(post) {
-  return getMarkdownBody(post) || post.body || [
-    post.dek,
-    'This field note is part of the Church in the City archive: a small record of pastors, partners, and neighbors learning to show up together.',
-    'More posts are being prepared for this space. For now, keep the date, the author, and the invitation close.',
-  ].join('\n\n');
+  return getMarkdownBody(post) || post.body || post.dek;
 }
 
 function getMarkdownBody(post) {
@@ -55,6 +51,9 @@ function getCoverSrc(post) {
   return cover && !/^https?:\/\//i.test(cover) ? cover : cover || '';
 }
 
+// 'MAY 28, 2026' -> 'May 28, 2026'
+const dateInWords = (d = '') => d.replace(/^\S+/, (m) => m[0] + m.slice(1).toLowerCase());
+
 function getSlug(post) {
   return post.slug || post.id;
 }
@@ -68,32 +67,28 @@ export function BlogPost() {
       <div className="page">
         <Helmet>
           <title>Post not found · Church in the City</title>
-          <meta name="description" content="That field note may have moved, or it may not be published yet." />
+          <meta name="description" content="That post may have moved, or it may not be published yet." />
           <meta property="og:title" content="Post not found · Church in the City" />
-          <meta property="og:description" content="That field note may have moved, or it may not be published yet." />
+          <meta property="og:description" content="That post may have moved, or it may not be published yet." />
           <meta property="og:url" content={`https://thechurchinthecity.org/blog/${slug || ''}`} />
           <meta property="og:image" content={DEFAULT_OG_IMAGE} />
           <meta property="og:type" content="website" />
           <meta name="twitter:card" content="summary_large_image" />
           <meta name="twitter:title" content="Post not found · Church in the City" />
-          <meta name="twitter:description" content="That field note may have moved, or it may not be published yet." />
+          <meta name="twitter:description" content="That post may have moved, or it may not be published yet." />
           <meta name="twitter:image" content={DEFAULT_OG_IMAGE} />
         </Helmet>
         <section className="page-hero">
-          <div className="container">
-            <span className="label">Field Notes</span>
-            <h1>Post not <em>found.</em></h1>
-            <p className="sub">That field note may have moved, or it may not be published yet.</p>
-            <Link className="btn btn-primary" to="/blog">
-              ← Back to blog
-            </Link>
+          <div className="wrap">
+            <h1>Post not found</h1>
+            <p className="sub">That post may have moved, or it may not be published yet.</p>
+            <p><Link to="/blog">All posts</Link></p>
           </div>
         </section>
       </div>
     );
   }
 
-  const read = post.readtime || post.read;
   const description = getDescription(post);
   const coverImage = getCoverImage(post);
   const coverSrc = getCoverSrc(post);
@@ -116,27 +111,16 @@ export function BlogPost() {
         <meta name="twitter:image" content={coverImage} />
       </Helmet>
       <article className="blog-post">
-        <div className="container" style={{ maxWidth: 720, margin: '0 auto' }}>
-          <Link className="blog-back" to="/blog">← Back to blog</Link>
+        <div className="wrap post-wrap">
+          <p><Link to="/blog">All posts</Link></p>
           {coverSrc && (
             <div className="blog-post-cover" style={{ aspectRatio: '16/9', overflow: 'hidden', marginBottom: 32 }}>
               <img src={coverSrc} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
             </div>
           )}
-          <div className="blog-post-meta">
-            <span className="eyebrow">{post.category}</span>
-            <span className="dot-sep">·</span>
-            <span>{post.date}</span>
-            <span className="dot-sep">·</span>
-            <span>{read} read</span>
-          </div>
           <h1>{post.title}</h1>
           <p className="blog-post-dek">{post.dek}</p>
-          <div className="br-byline">
-            <span>By <em>{post.author}</em></span>
-            <span className="dot-sep">·</span>
-            <span>{post.church}</span>
-          </div>
+          <p className="way-when">{post.author}, {post.church}. {dateInWords(post.date)}.</p>
           <MarkdownBody body={getBody(post)} />
         </div>
       </article>
