@@ -13,7 +13,7 @@ export function PartnerRow({ p, since = false }) {
       </div>
       {p.website && (
         <div>
-          <a className="tl" href={p.website} aria-label={`Visit ${p.name}’s site`}>Visit their site</a>
+          <a className="tl" href={p.website} aria-label={`Visit their site: ${p.name}`}>Visit their site</a>
         </div>
       )}
     </div>
