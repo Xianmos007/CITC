@@ -6,13 +6,31 @@ Claude Code: add an entry at the end of every phase or manual change.
 
 ---
 
+## 2026-12-23 — Public copies of the hidden photo deleted
+
+Cristian said yes to deleting both leftover public copies.
+
+### Code
+- Deleted the unused `src/assets/saturdays/young-volunteer.jpg`. Older
+  commits and older branches still hold it.
+
+### Storage and services
+- Deleted the photo's file from the public `gallery` bucket. A copy checked
+  as identical is in the private `serve-day` bucket under `held-photos/`.
+- The row stays hidden, and its picture no longer loads in admin. Don't tick
+  "Published" on it: the file has to go back in the `gallery` bucket first,
+  and only when Cristian says so.
+- Edge function `photo-takedown` did the copy and the delete. It is switched
+  off (answers nothing useful) and can be deleted in the Supabase dashboard.
+
+---
+
 ## 2026-12-23 — One photo hidden from the Photos page
 
 ### Database
 - `gallery_photos` row `8580bbaf-02b1-4140-b7ea-37045f953b6a` set to
   `is_published = false`, on Cristian's word ("Take it off for now").
-  Hidden, not deleted. To put it back: admin, Gallery, open the photo marked
-  "hidden" and tick "Published". Do that only when Cristian says so.
+  Hidden, not deleted. The entry above says how it can go back.
 
 ---
 
