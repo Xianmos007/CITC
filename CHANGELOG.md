@@ -40,6 +40,8 @@ values below back.
   Serve Days" label and the old footer place) point at fields that are gone,
   so they do nothing. The rows are still there.
 - `/links` and pages made in admin follow the new look.
+- The admin panel and `/serve-day` no longer open blank in a browser that
+  still holds the page from before an update: the page reloads itself once.
 - Old photo and hero files are left in the repo, unused.
 
 ### Database (applied with the deploy)

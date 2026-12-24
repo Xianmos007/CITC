@@ -22,7 +22,7 @@ body:has(.public:not(.opp-editor-preview-inner)){background:#fff;}
 .public h2{font-size:clamp(32px,4.4vw,48px);}
 .public p{max-width:62ch;}
 .public p + p,.public :is(h1,h2) + p{margin-top:14px;}
-.public :focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:2px;}
+.public :focus-visible{outline:3px solid var(--accent);outline-offset:3px;}
 .public [role=dialog]:focus-visible{outline:none;}
 
 .wrap{width:100%;max-width:1168px;margin-inline:auto;padding-inline:24px;}
