@@ -6,6 +6,16 @@ Claude Code: add an entry at the end of every phase or manual change.
 
 ---
 
+## 2026-12-23 — One photo hidden from the Photos page
+
+### Database
+- `gallery_photos` row `8580bbaf-02b1-4140-b7ea-37045f953b6a` set to
+  `is_published = false`, on Cristian's word ("Take it off for now").
+  Hidden, not deleted. To put it back: admin, Gallery, open the photo marked
+  "hidden" and tick "Published". Do that only when Cristian says so.
+
+---
+
 ## 2026-12-23 — Serve Day stories on Who we are
 
 ### Code
