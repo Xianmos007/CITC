@@ -90,7 +90,11 @@ work yourself; only stop for him where marked **ask first**.
   advisor warnings (don't re-raise): the public site intentionally calls the
   SECURITY DEFINER functions `submit_signup`, `get_signup_counts`,
   `get_opportunity_signup_count` and `is_admin` (used by RLS policies).
-  Rules to keep: every table has RLS on; anything beyond public reads and
+  Rules to keep: partners' contact name and email are admin-only, so the
+  public role can read only the `partners` columns granted in
+  `0021_partner_contacts_private.sql` (a new public column needs a grant
+  there and a place in `PARTNER_COLUMNS` in `content.js`);
+  every table has RLS on; anything beyond public reads and
   the signup path requires `is_admin()` (never just "signed in"); new
   SECURITY DEFINER functions get `set search_path = public`; public signups
   in Supabase Auth stay **disabled** (admin rights come from the email list

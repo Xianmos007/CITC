@@ -11,6 +11,12 @@
 import { supabase, isSupabaseReady } from './supabase.js';
 import { todayLocalISO, isUpcoming, compareOpportunities } from './format.js';
 
+// What the public site may read about a partner. Contact name and email are
+// left out on purpose: the database refuses them to the public (0021). A new
+// column has to be added here and granted there.
+const PARTNER_COLUMNS =
+  'id, name, type, status, mission, since_text, volunteers_text, display_order, kind, logo_url, website_url, default_location, is_visible, card_color';
+
 // jsonb columns come back as parsed arrays already, but guard anyway.
 const asArray = (v) => (Array.isArray(v) ? v : []);
 
@@ -131,13 +137,13 @@ export async function fetchOpportunities() {
   if (!isSupabaseReady) return [];
   const today = todayLocalISO();
 
-  // `*` rather than an explicit column list: naming a column that doesn't
-  // exist yet would make PostgREST 400 the whole query. A wildcard simply
-  // omits it. Mirrors adminListOpportunities.
+  // `*` for the opportunity rather than a column list: naming a column that
+  // doesn't exist yet would make PostgREST 400 the whole query. Partners are
+  // the exception, because their contact details are private.
   const base = () =>
     supabase
       .from('opportunities')
-      .select(`*, partner:partners ( * )`)
+      .select(`*, partner:partners ( ${PARTNER_COLUMNS} )`)
       .eq('is_published', true)
       .order('event_date', { ascending: true, nullsFirst: false })
       .order('created_at', { ascending: true });
@@ -166,7 +172,7 @@ export async function fetchOpportunities() {
 export async function fetchPartners() {
   if (!isSupabaseReady) return [];
   const base = () =>
-    supabase.from('partners').select('*').order('display_order', { ascending: true });
+    supabase.from('partners').select(PARTNER_COLUMNS).order('display_order', { ascending: true });
 
   let { data, error } = await base().eq('is_visible', true);
   if (error && isMissingColumn(error)) ({ data, error } = await base());

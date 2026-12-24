@@ -6,6 +6,27 @@ Claude Code: add an entry at the end of every phase or manual change.
 
 ---
 
+## 2026-12-24 — Partners' contact details are private
+
+Cristian: "Make them private". Contact names and emails of partners were
+never shown on a page, but anyone could read them through the site's public
+data.
+
+### Code
+- `src/lib/content.js`: the public pages ask for named partner columns
+  (`PARTNER_COLUMNS`) instead of all of them.
+- `CLAUDE.md`: a new public column on `partners` needs a grant and a place in
+  that list.
+
+### Database
+- Migration `0021_partner_contacts_private.sql`, run after the code was live:
+  the public role can read only the columns the site shows, and a signed-in
+  account that isn't an admin can't read partners at all. No data changed.
+  Sign-up emails are unaffected (they use the service role).
+- To undo: `grant select on public.partners to anon;`
+
+---
+
 ## 2026-12-23 — Ways to help is a stack of cards
 
 Built from the mock-up Cristian approved ("Build it"). The old list looked
