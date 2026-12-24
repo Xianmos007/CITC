@@ -89,7 +89,7 @@
   .deck-pile .deck-photo img{position:absolute;inset:0;}
   .deck-edge{width:150px;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:0;padding:26px 0 26px 80px;}
   [data-side=left] .deck-edge{padding:26px 80px 26px 0;}
-  .deck-edge b{font:700 28px/34px var(--serif);}
+  .deck-edge b{max-inline-size:100%;font:700 28px/34px var(--serif);}
   .deck-edge span{font:600 18px/28px var(--sans);}
 }
 @media (prefers-reduced-motion:reduce){.deck-card,.public .deck-org{transition:none;}.deck-edge{animation:none;}}
