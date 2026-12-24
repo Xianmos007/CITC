@@ -140,6 +140,27 @@ export function whenLine(o = {}) {
   return `${line}. Meet at ${o.location.replace(/, Titusville.*$/i, '')}.`;
 }
 
+// "Saturday, January 23" -> "Saturday, Jan 23", with a hard space so a day
+// or an "8 AM" never breaks across two lines.
+const MONTHS = /\b(January|February|August|September|October|November|December) (\d)/g;
+const keepTogether = (s) => s.replace(MONTHS, (_, m, d) => `${m.slice(0, 3)} ${d}`)
+  .replace(/([A-Z][a-z]+) (\d{1,2})(?=,|$)/g, '$1\u00a0$2')
+  .replace(/(\d) ([AP]M)\b/g, '$1\u00a0$2');
+
+/** When it is, short enough for a card: "Saturday, Jan 23, 8 AM to noon". */
+export function cardWhen(o = {}) {
+  const { date: full, time } = whenParts(o);
+  const date = o.dateLabel || full;
+  if (!o.isVirtual) return keepTogether([date, time].filter(Boolean).join(', '));
+  const length = hasLength(o.dur) && !/ to /.test(time) ? String(o.dur).toLowerCase() : '';
+  if (date && date !== 'Ongoing') return keepTogether(`${[date, time].filter(Boolean).join(', ')}. Online.`);
+  return keepTogether(`${['Online', time, length].filter(Boolean).join(', ')}.${date ? ' Ongoing.' : ''}`);
+}
+
+/** Where to meet, on a card: only when there's a set day and place. */
+export const cardPlace = (o = {}) =>
+  o.isVirtual || o.isOngoing || !o.eventDate || !o.location ? '' : `At ${placeParts(o).name}`;
+
 // "Church in the City Serve Day" -> "Serve Day": the site's own name in
 // front of a title says nothing on the site itself.
 export const shortTitle = (o = {}) => String(o.title || '').replace(/^Church in the City\s+/i, '');

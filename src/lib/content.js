@@ -35,6 +35,10 @@ export function mapOpportunity(row) {
     title: row.title,
     partner: partner.name || '',
     partnerId: row.partner_id,
+    // For the stack on Ways to help (0020). Absent columns read as null.
+    cardColor: partner.card_color || 'cream',
+    cardText: row.card_text || '',
+    cardImage: row.card_image_url || null,
     // Confirmed signups, filled in from get_signup_counts() in fetchOpportunities.
     filled: 0,
     total: row.total_spots,

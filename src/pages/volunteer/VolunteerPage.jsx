@@ -9,7 +9,7 @@ export function VolunteerPage({ opportunities = [], loading = false, offline = f
   return (
     <div className="page">
       <Seo path="/volunteer" />
-      <section className="page-hero has-photos">
+      <section className="page-hero has-photos deck-hero">
         <div className="container wrap">
           <div>
             <h1>{hero.heading}</h1>
@@ -18,9 +18,10 @@ export function VolunteerPage({ opportunities = [], loading = false, offline = f
           <PhotoCollage photos={pagePhotos.volunteer} />
         </div>
       </section>
-      <section className="sec sec-tight">
+      <section className="sec sec-tight deck-sec">
         <div className="wrap">
           <BrowseTab opportunities={opportunities} loading={loading} offline={offline} />
+          <div className="deck-after"><PhotoCollage photos={pagePhotos.volunteer} /></div>
         </div>
       </section>
     </div>

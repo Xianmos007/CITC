@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { OppCard } from '../../components/OppCard.jsx';
+import { OppDeck } from '../../components/OppDeck.jsx';
 import { CantLoad, TeamEmail } from '../../components/TeamEmail.jsx';
 import { volunteerPage } from '../../data/opportunities.js';
 
@@ -25,7 +25,7 @@ export function BrowseTab({ opportunities = [], loading = false, offline = false
           <input id="ways-search" type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
       )}
-      <div className="ways">{shown.map((o) => <OppCard key={o.id} o={o} />)}</div>
+      {shown.length > 0 && <OppDeck key={s} list={shown} />}
       {shown.length === 0 && <p>Nothing matches “{search}”.</p>}
     </>
   );

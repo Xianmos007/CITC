@@ -84,6 +84,8 @@ function oppPayload(fields) {
   };
   if ('image_url' in fields) payload.image_url = fields.image_url || null;
   // Sent only when present, so saves keep working before 0017 has run.
+  if ('card_text' in fields) payload.card_text = fields.card_text?.trim() || null;
+  if ('card_image_url' in fields) payload.card_image_url = fields.card_image_url || null;
   if ('signup_url' in fields) payload.signup_url = fields.signup_url?.trim() || null;
   return payload;
 }
@@ -122,6 +124,8 @@ export async function createPartner(fields) {
     auto_notify: fields.auto_notify ?? false,
     display_order: Number(fields.display_order) || 0,
   };
+  // Only sent when chosen, so saves keep working before 0020 has run.
+  if (fields.card_color) payload.card_color = fields.card_color;
   const { data, error } = await supabase
     .from('partners')
     .insert(payload)

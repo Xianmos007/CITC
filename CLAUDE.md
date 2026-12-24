@@ -29,6 +29,11 @@ anything he must do himself in plain steps; don't narrate work already done.
 - `src/styles/public.css` — the look of the public site, all inside `.public`.
   `site.css` holds the shared base, the photo layouts and motion, and the hero
   drawing. The admin panel and `/serve-day` keep their own older look.
+- `src/styles/deck.css` + `src/components/OppDeck.jsx` — the stack of cards on
+  Ways to help. Card color is per organization (`partners.card_color`, set in
+  admin under Partners); a card's photo and short line are `card_image_url`
+  and `card_text` on the opportunity, kept apart from `image_url` so nothing
+  lands on a card unless someone chose it.
 - `src/pages/` — public pages; `volunteer/` has BrowseTab + OppModal
 - `src/pages/admin/` — admin panel, lazy-loaded at `#admin`: `AdminPage.jsx`
   (auth gate + tabs), one file per view (`OpportunitiesView`, `OppEditor`,
@@ -40,8 +45,9 @@ anything he must do himself in plain steps; don't narrate work already done.
   `supabase/functions/serve-day-leader/logic.js` return another team's people
   or homes. `demo/` runs it with made-up people:
   `npx vite build --config demo/vite.config.js`
-- `src/components/OppCard.jsx` — the public opportunity card, also used by the
-  admin editor's live preview (as are `OppModalHead`/`OppDetailsBody`)
+- `src/components/OppCard.jsx` — one row of the list on Home, also used by the
+  admin editor's live preview (as are `DeckCard`, `OppModalHead` and
+  `OppDetailsBody`)
 - `src/lib/` — `supabase.js` (public client, no session), `supabaseAdmin.js`
   (admin client, persisted session), `content.js` (public reads + row
   mappers), `format.js` (`formatWhen`), `share.js` (links, text message,
@@ -125,8 +131,13 @@ work yourself; only stop for him where marked **ask first**.
   keeps its sunrise colors. Tokens in `tokens.css` and at the top of
   `public.css`; no new colors.
 - Sentence case for headings, buttons, nav. Never Title Case.
-- Lists are plain rows with a line between them, no cards. Buttons have a
-  4px radius; only the menu is rounded.
+- Lists are plain rows with a line between them, no cards. The one exception
+  is the stack on Ways to help (Cristian's choice, Dec 23, 2026): the work and
+  the organization lead, the date stays small, the cards lie at slightly
+  different angles, and photos carry the name on a soft fade, never a black
+  bar. Buttons have a 4px radius; only the menu and those cards are rounded.
+- Serve Day's organization is Church in the City (a row in `partners` that is
+  hidden from the Partners page), not North Brevard Charities.
 - Photos keep the layouts, motion, tint and grain in `site.css` (Cristian's
   choice), and the hero drawing and its animation stay.
 - No emoji, no arrows in buttons. Motion gentle; honor

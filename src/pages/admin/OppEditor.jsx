@@ -3,6 +3,7 @@ import { createOpportunity, createOpportunities, saveOpportunity } from '../../l
 import { mapOpportunity, safeSignupUrl } from '../../lib/content.js';
 import { copyText, textMessage } from '../../lib/share.js';
 import { OppCard } from '../../components/OppCard.jsx';
+import { DeckCard } from '../../components/OppDeck.jsx';
 import { OppModalHead, OppDetailsBody } from '../volunteer/OppModal.jsx';
 import { Drawer } from './components/Drawer.jsx';
 import { ChipInput } from './components/ChipInput.jsx';
@@ -52,6 +53,9 @@ function rowToForm(row) {
     is_featured: Boolean(row?.is_featured),
     is_published: row?.is_published ?? true,
     hadSignupColumn: Boolean(row && 'signup_url' in row),
+    card_text: row?.card_text || '',
+    card_image_url: row?.card_image_url || '',
+    hadCardColumns: Boolean(row && 'card_text' in row),
   };
 }
 
@@ -77,6 +81,10 @@ function formToPayload(f, showOverrides) {
     total_spots: Number(f.total_spots) || 1,
     // Only sent when used, so saves keep working before 0017 has run.
     ...(f.signup_url.trim() || f.hadSignupColumn ? { signup_url: f.signup_url.trim() || null } : {}),
+    // The same for the card's own line and photo (0020).
+    ...(f.card_text.trim() || f.card_image_url || f.hadCardColumns
+      ? { card_text: f.card_text.trim() || null, card_image_url: f.card_image_url || null }
+      : {}),
     kind: f.kind,
     skill_tags: f.skill_tags,
     is_featured: f.is_featured,
@@ -491,7 +499,23 @@ export function OppEditor({ opp, copyFrom, presetPartnerId, rows = [], partners 
               />
             </div>
             <div className="field">
-              <label>Photo (optional)</label>
+              <label htmlFor="oe-card-text">Short line for the card (optional)</label>
+              <input
+                id="oe-card-text"
+                value={f.card_text}
+                maxLength={140}
+                onChange={(e) => set('card_text', e.target.value)}
+                placeholder="Sort, stock and hang donations."
+              />
+              <span className="admin-hint">Shown on the card on Ways to help. Leave it empty to use the start of the description.</span>
+            </div>
+            <div className="field">
+              <label>Photo for the card (optional)</label>
+              <PhotoDropzone value={f.card_image_url} onChange={(v) => set('card_image_url', v)} onError={setError} />
+              <span className="admin-hint">Fills the top of the card on Ways to help. No photo where a child can be recognized.</span>
+            </div>
+            <div className="field">
+              <label>Photo in the sign-up window (optional)</label>
               <PhotoDropzone value={f.image_url} onChange={(v) => set('image_url', v)} onError={setError} />
               <span className="admin-hint">Most needs won’t have one. Leave it empty unless it’s a real photo.</span>
             </div>
@@ -573,7 +597,9 @@ export function OppEditor({ opp, copyFrom, presetPartnerId, rows = [], partners 
         >
           <summary>Preview</summary>
           <div className="opp-editor-preview-inner public">
-            <span className="admin-preview-label">In the list</span>
+            <span className="admin-preview-label">On Ways to help</span>
+            <div className="deck-one" data-color={preview.cardColor}><DeckCard o={preview} preview /></div>
+            <span className="admin-preview-label">In the list on the home page</span>
             <OppCard o={preview} preview />
             <span className="admin-preview-label">When someone opens it</span>
             <div className="modal admin-preview-modal">

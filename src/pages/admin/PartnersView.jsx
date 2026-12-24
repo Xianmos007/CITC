@@ -5,6 +5,11 @@ import {
   updatePartner,
 } from '../../lib/admin.js';
 
+// Card colors on Ways to help (public.css and deck.css). One per organization.
+const CARD_COLORS = [
+  ['', 'Cream'], ['gold', 'Gold'], ['blue', 'River blue'], ['green', 'Green'], ['black', 'Black'], ['clay', 'Clay'],
+];
+
 export function PartnersView() {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -94,6 +99,8 @@ function PartnerEditor({ partner, close, onSaved }) {
     contact_email: partner?.contact_email || '',
     auto_notify: partner?.auto_notify ?? false,
     display_order: partner?.display_order ?? 0,
+    // Left out for a partner loaded before 0020 has run.
+    ...(isNew || 'card_color' in partner ? { card_color: (partner?.card_color === 'cream' ? '' : partner?.card_color) || '' } : {}),
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -115,7 +122,7 @@ function PartnerEditor({ partner, close, onSaved }) {
     setError('');
     try {
       if (isNew) await createPartner(f);
-      else await updatePartner(partner.id, f);
+      else await updatePartner(partner.id, 'card_color' in f ? { ...f, card_color: f.card_color || null } : f);
       onSaved();
     } catch (e) {
       setError(e.message);
@@ -182,6 +189,14 @@ function PartnerEditor({ partner, close, onSaved }) {
             <input type="email" value={f.contact_email} onChange={(e) => set('contact_email', e.target.value)} />
           </div>
         </div>
+        {'card_color' in f && (
+          <div className="field">
+            <label htmlFor="pe-color">Card color on Ways to help</label>
+            <select id="pe-color" value={f.card_color} onChange={(e) => set('card_color', e.target.value)}>
+              {CARD_COLORS.map(([v, label]) => <option key={label} value={v}>{label}</option>)}
+            </select>
+          </div>
+        )}
         <div className="field">
           <label>Display order</label>
           <input type="number" value={f.display_order} onChange={(e) => set('display_order', e.target.value)} />
