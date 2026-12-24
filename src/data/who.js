@@ -12,6 +12,7 @@ export const who = {
   story: {
     paragraphs: [
       'The biggest thing we do is Serve Day. Teams go to neighbors’ homes and do the yard work they can’t do themselves. We held two in 2026, on January 24 and September 19, and the next one is January 23.',
+      'One neighbor couldn’t keep up with his yard anymore, so we went over and took care of it. The next time, he reached out to us, and he asked for help for a neighbor of his too. He was away the day we came back, and he came home to a finished yard. Another time, we did the yard at a house a woman was about to move into, so it was clean when she got there.',
       'We don’t run our own programs. We send volunteers to four ministries that already serve Titusville, and each church stays its own church.',
     ],
   },

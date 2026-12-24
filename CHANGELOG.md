@@ -6,6 +6,15 @@ Claude Code: add an entry at the end of every phase or manual change.
 
 ---
 
+## 2026-12-23 — Serve Day stories on Who we are
+
+### Code
+- `src/data/who.js`: one paragraph about homes helped on Serve Days, between
+  the two "what we do" paragraphs. Cristian approved the wording. No names,
+  on purpose. It can be changed in admin under Pages, Who we are, Paragraphs.
+
+---
+
 ## 2026-12-23 — New look and plain wording across the public site
 
 Built from the preview Cristian approved ("Change all of them except 7",
