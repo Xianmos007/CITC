@@ -25,6 +25,10 @@ data.
   Sign-up emails are unaffected (they use the service role).
 - To undo: `grant select on public.partners to anon;`
 
+### Notes
+- One partner's contact details were also written in this file; taken out.
+  Don't write partners' contact details here: the repo is public.
+
 ---
 
 ## 2026-12-23 — Ways to help is a stack of cards
@@ -548,8 +552,7 @@ From a security review of the site, database, and hosting.
 ### Database
 - Added partner **Royal Oak Ministries** (ministry, Active, "Partner since
   2026", visible), from royaloakministries.org: single mothers & families,
-  705 Harrison Street, Titusville; contact Brienne Robertson,
-  RoyalOakMinistries@gmail.com.
+  705 Harrison Street, Titusville. Contact details are in the admin.
   No logo yet.
 
 ## 2026-11-05 (evening) — Phase 4 and lookup_my_signups
