@@ -6,6 +6,21 @@ Claude Code: add an entry at the end of every phase or manual change.
 
 ---
 
+## 2026-12-27 — Flame icon when saved to a phone
+
+Cristian asked for the CITC flame as the icon when he saves the app to his
+phone. It applies to `/serve-day` and every other page.
+
+### Code
+- `public/apple-touch-icon.png`: the gold flame on the brand's ink, 180 px.
+- `index.html`: points phones to it.
+
+### Notes
+- A shortcut saved before this keeps its old icon until it's removed and
+  added again.
+
+---
+
 ## 2026-12-24 — Partners' contact details are private
 
 Cristian: "Make them private". Contact names and emails of partners were
